@@ -292,7 +292,7 @@ body.og .logo{font-size:150px} body.og .tag{font-size:26px} body.clean #home{dis
 </div>
 
 <script>
-(function () { var BUILD = '202610150700'; if (location.protocol.indexOf('http') !== 0) return;
+(function () { var BUILD = '202610230100'; if (location.protocol.indexOf('http') !== 0) return;
   fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = v.trim(); if (v && v !== BUILD && sessionStorage.getItem('amar_reloaded') !== v) { sessionStorage.setItem('amar_reloaded', v); location.replace(location.pathname + '?v=' + v + location.hash); }
   }).catch(function () {}); })();
@@ -1489,12 +1489,13 @@ for (const [id, f] of [['zoomIn', 1 / 1.6], ['zoomOut', 1.6]]) document.getEleme
 const _ymv = new V3();
 const ZSTART = 1.6; let intro = null, zoomMax = 1;
 let warpK = 0;
+const autoZ = { manualAt: -1e9, ph: 0, on: false, last: NaN };   // auto zoom pulse state
 let camLock = false;   // freeze the direction the camera looks (V or the pin button); it still follows your ball
 function setCamLock(v) { camLock = v; document.getElementById('camLock').classList.toggle('on', v); }
 document.getElementById('camLock').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); setCamLock(!camLock); });   // intro: every new life opens with a fly-in from the whole map down to your ball
 let launch = null;   // a camera glide from the menu's background shot down to your ball
 function spawnMe(name, hue, forceMass, drop) {
-  setCamLock(false); camR = 0; intro = params.has('nointro') ? null : { t: 0, dur: 5.5 }; if (intro) { zoom = zoomTarget = ARENA * 1.0 / 60; camTilt = 1.13; } else zoom = zoomTarget = ZSTART; if (params.has('z')) zoom = zoomTarget = +params.get('z') || 1;   // (nointro / z: test hooks)
+  setCamLock(false); autoZ.manualAt = -1e9; autoZ.on = false; autoZ.last = NaN; camR = 0; intro = params.has('nointro') ? null : { t: 0, dur: 5.5 }; if (intro) { zoom = zoomTarget = ARENA * 1.0 / 60; camTilt = 1.13; } else zoom = zoomTarget = ZSTART; if (params.has('z')) zoom = zoomTarget = +params.get('z') || 1;   // (nointro / z: test hooks)
   if (me) removeEntity(me);
   me = new Entity(net.selfId, 'me', name, hue, net.selfId, short() + Math.random().toString(36).slice(2, 8));   // a fresh random world every life
   const levs = [...entities.values()].filter(e => e.lev && e.cells.length);
@@ -2204,8 +2205,19 @@ function updateCamera() {
       zoom = zoomTarget = Math.exp(Math.log(zoomMax) * (1 - e) + Math.log(ZSTART) * e);
       if (u >= 1) intro = null;
     } else {
-      zoomTarget = clamp(zoomTarget, ZMIN, zoomMax);
-      zoom += (zoomTarget - zoom) * (1 - Math.exp(-DT * 7));
+      // Auto zoom: when you leave the zoom alone, the camera slowly breathes out to show how far the galaxy goes and back in
+      // to your ball, never so far that your ball shrinks below ~7 px on screen. Any zoom by hand pauses it for 15 s.
+      if (Math.abs(zoomTarget - autoZ.last) > 1e-6) autoZ.manualAt = now;
+      const zNear = ZSTART, zFar = clamp(r / ((r * 6.8 + 30) * (2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight) * 7), zNear * 1.5, Math.min(zoomMax, 60));
+      const auto = now - autoZ.manualAt > 15 && zoom >= ZSTART * 0.9;
+      if (auto) {
+        if (!autoZ.on) { const u = clamp(Math.log(zoom / zNear) / Math.log(zFar / zNear), 0, 1); autoZ.ph = Math.acos(1 - 2 * u); }   // pick up from wherever the zoom is now
+        autoZ.ph += DT * Math.PI * 2 / 48;   // one slow breath every 48 s
+        zoomTarget = Math.exp(Math.log(zNear) + Math.log(zFar / zNear) * (1 - Math.cos(autoZ.ph)) / 2);
+      }
+      autoZ.on = auto;
+      zoomTarget = clamp(zoomTarget, ZMIN, zoomMax); autoZ.last = zoomTarget;
+      zoom += (zoomTarget - zoom) * (1 - Math.exp(-DT * (auto ? 1.2 : 7)));
     }
     updateZoomBar();
     camExtra += (Math.max(0, needDist - (r * 6.8 + 30) * zoom) - camExtra) * k2;
