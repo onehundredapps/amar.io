@@ -12,7 +12,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #board{right:calc(70px + env(safe-area-inset-right));top:calc(18px + env(safe-area-inset-top));width:216px;font-size:13px;text-shadow:0 1px 4px #000c}#board div{display:flex;justify-content:space-between;gap:10px;height:20px;color:#c9d5f2}#board b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#board em{font-style:normal;color:#95a5cc;white-space:nowrap}#board .me,#board .me em{color:#ffc061}
 #zoom{right:calc(14px + env(safe-area-inset-right));top:50%;height:min(330px,46vh);width:40px;transform:translateY(-50%);border-radius:20px;background:#0b1024a6;border:1px solid #ffffff2e;touch-action:none;cursor:pointer}#zoom button{position:absolute;left:0;width:38px;height:26px;border:0;background:none;color:#fff;font-size:19px;line-height:24px;padding:0;cursor:pointer}#zin{top:0}#zout{bottom:0}#zoom:before{content:"";position:absolute;left:18px;width:3px;top:28px;bottom:28px;border-radius:3px;background:#ffffff33}#knob{position:absolute;left:8px;width:23px;height:23px;margin-top:-11px;border-radius:50%;background:#ffb02e;box-shadow:0 1px 8px #0009;pointer-events:none}
 #power{left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:8px}#power div{position:relative;overflow:hidden;border-radius:9px;background:#0b1024b3;padding:7px 13px;font-weight:700;font-size:13px;white-space:nowrap}#power u{position:absolute;left:0;top:0;bottom:0;opacity:.45;background:#ffb21f}#power span{position:relative}#power .g0 u{background:#2fe05a}#power .g1 u{background:#ff5fc0}#power .g2 u{background:#3f8bff}
-#banner{left:0;right:0;top:7%;text-align:center;text-shadow:0 2px 18px #000c}#banner b{display:block;font-size:clamp(28px,5vw,48px);font-weight:850;letter-spacing:-.02em;line-height:1.05}#banner span{display:block;margin-top:6px;font-size:15px;color:#dbe5ff}#banner.on{animation:ban 3.4s both}@keyframes ban{0%{opacity:0;transform:scale(.94)}9%{opacity:1;transform:none}76%{opacity:1}100%{opacity:0}}
+#banner{left:0;right:0;top:7%;text-align:center;text-shadow:0 2px 18px #000c}#banner b{display:block;font-size:clamp(28px,5vw,48px);font-weight:850;letter-spacing:-.02em;line-height:1.05}#banner span{display:block;margin-top:6px;font-size:15px;color:#dbe5ff}#banner.on{animation:ban 2.6s both}@keyframes ban{0%{opacity:0;transform:scale(.94)}9%{opacity:1;transform:none}76%{opacity:1}100%{opacity:0}}
 #toast{left:50%;bottom:15%;transform:translateX(-50%);padding:9px 17px;border-radius:10px;background:#0b1024c9;font-weight:600;white-space:nowrap}[data-state=play] #toast{opacity:0}[data-state=play] #toast.on{opacity:1}#stats{left:50%;bottom:52px;transform:translateX(-50%);font-size:12px;color:#bcd}
 .tip{border:1px solid #ffffff40;background:#0b1024a6;color:#fff;border-radius:50%;width:36px;height:36px;font:600 16px system-ui;cursor:pointer}#tip2{right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom))}
 .pad{width:76px;height:76px;border-radius:50%;border:1.5px solid #ffffff4d;background:#0b10248c;color:#fff;font:800 13px system-ui;display:none;place-items:center;touch-action:none}.pad.on{background:#ffb02ecc;color:#221200}#bBoost{right:calc(18px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));width:88px;height:88px;background:linear-gradient(0deg,#ffb02e8c var(--t,100%),#0b10248c var(--t,100%))}#bBoost.on{background:linear-gradient(0deg,#ffb02eee var(--t,100%),#0b1024b3 var(--t,100%));color:#fff}#bBoost.dry{opacity:.55!important}
@@ -42,7 +42,7 @@ input{width:min(300px,80vw);height:50px;border-radius:12px;border:1px solid #fff
 (() => {
 'use strict';
 // ---- scale.js
-const { BALL_L, BALL_P, BITE, BOOST, BOOST_FILL, BOOST_S, EAT, FOOD, FRAME, HOLE_R, NOTICE, ORB_L, ORB_S, RG, RUNGS, SPEED, TOP, clamp, km, mix, orbVolume, rungOf, rungTime, smooth } = (() => {
+const { BALL_L, BALL_P, BITE, BOOST, BOOST_FILL, BOOST_S, EARTH_R, EAT, FOOD, FRAME, GROWTH, HOLE_R, NOTICE, ORB_L, ORB_S, RG, RUNGS, SPEED, TOP, clamp, km, mix, orbBase, orbVolume, pull, rungOf, rungTime, smooth } = (() => {
 // The ladder. Everything in the game hangs off one idea: size is measured in doublings.
 // Rung k covers radii from 2^k to 2^(k+1) kilometres, and each rung is named after a real body of that size.
 const RUNGS = [
@@ -57,7 +57,12 @@ const HOLE_R = 2 ** 31;                       // Gargantua, the black hole at th
 const rungTime = k => Math.min(36, 4.5 + 2.1 * Math.max(0, k));
 const FOOD = 0.028;                           // tuned by tools/pace.py so the ladder really takes that long
 // What one orb is worth. Growth is by volume, as for real spheres, and every orb has a fixed value for everyone.
-const orbVolume = j => FOOD * (30 / rungTime(j)) * 8 ** j;
+const GROWTH = 10;                            // how much of everything you eat turns into size. 1 = a half-hour climb, 10 = about three minutes
+const orbBase = j => FOOD * (30 / rungTime(j)) * 8 ** j;
+// Gravity: how far your pull on orbs reaches, in your own radii. A pebble has almost none; a supergiant pulls from over three radii out.
+const pull = kf => 1 + 0.42 * Math.sqrt(Math.max(0, kf));
+const orbVolume = j => orbBase(j) / pull(j) ** 1.8;   // a wider reach sweeps up more orbs, so each is worth less and the climb keeps its pace
+const EARTH_R = 6371;                         // the real one, km. You always start beside it
 
 const BOOST = 0.9, BOOST_S = 2.5, BOOST_FILL = 5;   // Space adds this much speed; seconds a full tank lasts; seconds to refill
 const EAT = 1.05;                             // you must be this much wider than something to swallow it
@@ -80,7 +85,7 @@ function km(r) {                              // "1,737 km", "24.6k km", "1.39M 
   if (r < 1e9) return (r / 1e6).toFixed(r < 1e7 ? 2 : r < 1e8 ? 1 : 0) + 'M km';
   return (r / 1e9).toFixed(2) + 'B km';
 }
-return { BALL_L, BALL_P, BITE, BOOST, BOOST_FILL, BOOST_S, EAT, FOOD, FRAME, HOLE_R, NOTICE, ORB_L, ORB_S, RG, RUNGS, SPEED, TOP, clamp, km, mix, orbVolume, rungOf, rungTime, smooth };
+return { BALL_L, BALL_P, BITE, BOOST, BOOST_FILL, BOOST_S, EARTH_R, EAT, FOOD, FRAME, GROWTH, HOLE_R, NOTICE, ORB_L, ORB_S, RG, RUNGS, SPEED, TOP, clamp, km, mix, orbBase, orbVolume, pull, rungOf, rungTime, smooth };
 })();
 // ---- noise.js
 const { H, U, galaxy, pcg3, pocket, rnd, wrap } = (() => {
@@ -240,7 +245,7 @@ class Food {
 return { Food, GAL_J, I16, Mask, O, ORB_N, ORB_P, PICK, RIPE, orbAt, orbSalt };
 })();
 // ---- looks.js
-const { classOf, dotColor, lookOf } = (() => {
+const { EARTH, classOf, dotColor, earthMap, lookOf } = (() => {
 // What a ball of each rung looks like. Modes: 0 rock and ice, 1 oceans and air, 2 gas giant, 3 star.
 const c = h => [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255].map(v => v ** 2.2);
 // [mode, colour variants "base,second,accent", rough/feature strength, ring chance, moon chance, halo colour]
@@ -282,7 +287,27 @@ function dotColor(k) {                           // average lit colour, for ball
   const t = classOf(k), p = t.pal[0], s = t.mode === 3 ? 1.25 : 0.8;
   return [0, 1, 2].map(i => (p[0][i] * 0.65 + p[1][i] * 0.2 + p[2][i] * 0.15) * s);
 }
-return { classOf, dotColor, lookOf };
+
+// The real Earth: oceans and air like the other water worlds, but with our own continents (rough = 2 tells the shader to use the map).
+const EARTH = { mode: 1, a: c('0a3a80'), b: c('3c7434'), c: [1, 1, 1], halo: c('5fb4ff'), rough: 2, ring: 0, moon: 1, seed: 0.9 };
+const LAND = ['-168 66 -162 70 -156 71 -141 70 -128 70 -115 68 -108 68 -95 68 -94 72 -85 69 -82 67 -87 64 -94 61 -94 58 -88 56 -82 55 -80 51 -79 54 -77 57 -78 62 -73 62 -69 59 -65 60 -61 56 -56 52 -60 50 -66 50 -65 48 -61 46 -66 44 -70 43 -70 41.5 -74 40 -76 37 -76 35 -81 31 -80 26 -81 25 -83 29 -85 30 -90 29 -94 29.5 -97 27 -97 22 -94 18 -91 18.5 -90 21 -87 21 -88 16 -83 15 -83 10 -80 9 -77 8.5 -79 7.5 -83 8.5 -86 11 -92 14.5 -96 16 -102 18 -105 20 -106 23 -109 26 -112 30 -114.5 31.5 -112 27 -110 23 -114 28 -117 33 -121 35 -124 40 -124 47 -128 51 -133 56 -140 60 -147 61 -152 59 -158 56 -164 54.5 -158 58 -162 59 -166 62 -161 64',
+  '-73 78 -60 82 -35 83.5 -20 81 -19 76 -22 71 -32 68 -40 65 -43 60 -49 62 -53 67 -54 71 -60 76', '-80 73 -72 71 -62 66 -65 62 -72 64 -78 65 -73 68 -85 70', '-90 77 -75 79 -62 82.5 -90 82', '-117 72 -105 73 -102 69 -115 69', '-85 22 -77 20 -74 20 -80 23', '-74 18.5 -69 18.5 -70 20 -73 20',
+  '-77 8 -72 12 -62 10.5 -52 5 -50 0 -44 -2.5 -35 -6 -35 -9 -39 -13 -39 -18 -41 -22 -48 -26 -49 -29 -53 -33 -58 -34.5 -57 -38 -62 -39 -65 -43 -66 -48 -69 -52 -67 -55 -73 -53 -75 -48 -73 -40 -71 -30 -70 -18 -76 -14 -81 -5 -80 0 -77 4',
+  '-6 35.5 10 37 11 34 20 31 25 32 32 31 34 27 37 21 39 16 43 12 51 12 47 5 41 -2 39 -7 41 -15 35 -20 35 -24 32 -28 27 -34 18 -34.5 15 -27 12 -17 13 -9 9 -1 9 4 4 6.5 -4 5 -8 4.5 -13 8 -17 14 -17 21 -13 27 -10 31', '49 -12 50 -16 47 -25 44 -24 44 -17',
+  '-9 43 -9 37 -5 36 0 38.5 3 42 8 44 10 43.5 13 41 16 38 17 40 18.5 40 14 43 13 45.5 16 43.5 19.5 41 21 37.5 23 37 23 40 27 41 26 39 28 36.5 36 36 35 31.5 32.5 30.5 35 28 39 21 43 13 52 16 59 21 56 25 51 25 48 30 52 27 57 26 61 25 67 25 72 20 74 14 77 8 80 13 81 16 87 21 91 22.5 94 17 98 15 99 8 103 2 103.5 4 100 12 105 9 109 12 106 18 109 21 115 22.5 121 28 121 32 119 36 122 37 118 39 122 40 125 39 126 35 129 36 128 39 132 43 140 49 140 54 136 54.5 143 59 153 59 156 57 156 51 162 56 164 60 171 60 179 63 180 66 180 69 170 70 160 70 140 73 128 72 113 74 104 78 90 75.5 80 73 72 73 69 68 60 69 54 68.5 44 68 44 66 40 64 33 67 41 67 31 70 25 71 16 69 12 65 5 62 5 59 8 58 11 59 13 55.5 16 57 19 60 17 61 21 64 24 66 25 65 21 62 23 60 30 60 24 59 22 57 20 54.5 11 54 10 57.5 8 57 8 54 4 52 -1 49.5 -4.5 48.5 -1 46 -2 43.5',
+  '-5 50 1 51 1.5 53 -2 56 -3 58.5 -6 57 -4 54 -5 52', '-10 52 -6 52 -6 55 -9 54.5', '-24 65.5 -19 63.5 -14 65 -16 66.5 -22 66.3', '130 32 135 34 140 35.5 141.5 40 145 43.5 141.5 45.5 140 42 138 37.5 133 35.5', '120.3 23 121.5 25 121 22', '80 9.5 82 7 80 6', '120 18 122 18 124 13 126 8 125 6 122 8 122 12 120 14',
+  '95 5.5 103 -1 106 -6 102 -4', '109 1 113 3 117 7 119 5 117 0 116 -4 111 -3', '105 -6.5 114 -7.5 114 -8.7 106 -7.5', '119 -5 121 1 125 1.5 121 -1 123 -4.5', '131 -1 141 -2.5 147 -6 150 -10.5 143 -8.5 138 -8 133 -4',
+  '114 -22 122 -18 129 -15 132 -11.5 137 -12 136 -15.5 140 -17.5 142 -11 146 -19 153 -26 153 -31 150 -37.5 144 -38.5 138 -35.5 135 -34.5 131 -31.5 124 -33.5 115 -34.5', '145 -41 148 -41 147 -43.5', '173 -35 178 -38 175 -41.5 174 -39', '173 -41 174 -42 170 -46.5 167 -46', '52 71 58 71 68 77 58 75', '11 79 20 77 26 80 15 80'];
+const SOUTH = '-180 -78 -160 -77 -150 -76 -120 -74 -100 -72.5 -75 -73 -66 -67 -58 -63.5 -62 -70 -62 -75 -40 -78 -25 -74 -10 -71 10 -70 40 -69 55 -66.5 80 -68 100 -66 120 -67 140 -66.5 160 -69 170 -72 165 -78 180 -78 180 -90 -180 -90';
+const LAKES = ['28 43 31 46 37 46 41 42 36 42 31 41.3', '47 45 53 46.5 53 40 54 37 50 37 49 41', '-92 47 -85 48 -83 45.5 -80 43 -83 42 -86 43 -88 44.5'];
+const DRY = ['-16 27 -5 32 10 33 25 31 33 29 37 20 35 15 15 14 -15 16', '36 30 48 30 57 22 52 17 43 15', '50 35 60 27 66 28 68 40 78 45 60 46 52 42', '76 38 80 32 98 32 104 38 115 43 105 46 88 44', '116 -24 124 -20 135 -19 143 -24 141 -31 128 -31 118 -30', '-117 36 -112 40 -105 36 -102 28 -107 27 -114 31', '14 -20 24 -20 24 -28 17 -30', '-70 -18 -67 -22 -68 -30 -71 -28', '-71 -40 -66 -40 -68 -50 -72 -48'];
+function earthMap() {                            // red: land, green: desert, blue: ice
+  const m = document.createElement('canvas'), x = m.getContext('2d'); m.width = 1024; m.height = 512; x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 512);
+  const fill = (list, col, mode) => { x.globalCompositeOperation = mode; x.fillStyle = col; for (const s of list) { const p = s.split(' ').map(Number); x.beginPath(); for (let i = 0; i < p.length; i += 2) x[i ? 'lineTo' : 'moveTo']((p[i] + 180) / 360 * 1024, (90 - p[i + 1]) / 180 * 512); x.closePath(); x.fill(); } };
+  fill([...LAND, SOUTH], '#f00', 'source-over'); fill(LAKES, '#000', 'source-over'); fill(DRY, '#0f0', 'lighter'); fill([SOUTH, LAND[1], LAND[3]], '#00f', 'lighter');
+  const o = document.createElement('canvas'), y = o.getContext('2d'); o.width = 256; o.height = 128; y.imageSmoothingEnabled = true; y.imageSmoothingQuality = 'high'; y.drawImage(m, 0, 0, 256, 128); return o;
+}
+return { EARTH, classOf, dotColor, earthMap, lookOf };
 })();
 // ---- balls.js
 const { B, BALL_N, Balls, DRIFT, ballAt, ballSalt, drift, push, roll } = (() => {
@@ -314,17 +339,23 @@ function drift(o, h, j, tau) {                   // home -> where it is now (the
 }
 
 const NAMES = 'nova_kid,Quasar,blob ross,Zephyr,orbitz,Mochi,big dipper,Pluto Rights,Comet Carl,Vega,dark matter,Luna,Hubble Bubble,Titan,astro cat,Moonpie,Cosmo,Starla,Gravity Greg,void,Io,pebble,Sol,Halo,Kepler,Nibbles,Event Horizon,Eclipse,Miso,Apollo,Crater Dave,Zenith,Neutrino,Biscuit,Lyra,Orion,snack pack,Tycho,Pulsar,roundboi,Astrid,Ganymede,Juno,rocket,Mercury Rising,Atlas,Echo,sputnik,Celeste,Warp,Nebula Nel,Dusty,Rigby,Umbra,Solstice,chonk,Andromeda,Ozzy,Parsec,Flux'.split(',');
-const T0 = V(), T1 = V(), T2 = V(), Q0 = Quat();
+const T0 = V(), T1 = V(), T2 = V(), Q0 = Quat(), Q1 = Quat();
 let uid = 1;
 
 class Balls {
-  constructor(food) { this.food = food; this.taken = new Mask(BALL_N); this.tau = new Float64Array(TOP + 12).fill(0); this.lists = new Map(); this.awake = []; this.solids = []; this.rivals = []; this.t = 0; }
+  constructor(food) { this.food = food; this.taken = new Mask(BALL_N); this.tau = new Float64Array(TOP + 12).fill(0); this.lists = new Map(); this.awake = []; this.solids = []; this.rivals = []; this.t = 0; this.earth = null; }
   clock(j) { return this.tau[j + 10]; }
   reset(kf) {
-    this.taken.clear(); this.awake.length = 0; this.solids.length = 0; this.lists.clear(); this.holeEaten = false;
+    this.taken.clear(); this.awake.length = 0; this.solids.length = 0; this.lists.clear(); this.holeEaten = false; this.earth = null;
     const n = NAMES.slice().sort(() => Math.random() - 0.5);
     this.names = n; this.rivals = n.slice(0, 7).map((name, i) => ({ name, k: Math.max(0.2, kf + 0.4 + i * 0.5 + rnd(-0.3, 0.3)), skill: rnd(0.75, 1.12), e: null, seed: Math.random() }));
   }
+  // Earth, at its true size, standing still beside the place you start. Nothing else may drift through it.
+  settle(p, from) {
+    const E = this.earth = { x: p.x, y: p.y, z: p.z, r: EARTH_R, look: EARTH, q: Quat(), e: null, eaten: false, d: norm(V(from.x - p.x, from.y - p.y, from.z - p.z)), spin: 0 }; this.turn(0);
+    for (let j = 5; j <= TOP; j++) { const L = BALL_L * 2 ** j, m = Math.min(12, Math.ceil(E.r / L + 1.4)), x0 = Math.floor(p.x / L), y0 = Math.floor(p.y / L), z0 = Math.floor(p.z / L); for (let z = -m; z <= m; z++) for (let y = -m; y <= m; y++) for (let x = -m; x <= m; x++) if (ballAt(j, x0 + x, y0 + y, z0 + z) && dist(B, p) < E.r * 1.1 + B.r * 1.3 + 0.22 * L) this.taken.add(j, B.key, B.cx, B.cy, B.cz, undefined); }
+  }
+  turn(dt) { const E = this.earth; E.spin += dt * 0.02; qmul(E.q, qaxis(Q0, E.d.x, E.d.y, E.d.z, 0.41), qaxis(Q1, 0, 1, 0, Math.atan2(E.d.x, E.d.z) + 1.22 + E.spin)); }     // the Americas face you first, axis tilted 23 degrees
   // balls of octave j around a point, rebuilt only when the point enters another cell
   list(j, p, rc) {
     const L = BALL_L * 2 ** j, bx = Math.floor(p.x / L), by = Math.floor(p.y / L), bz = Math.floor(p.z / L), v = this.taken.ver(j);
@@ -348,16 +379,16 @@ class Balls {
   }
   sleep(i, cam) {                                       // back to the lattice, but only once its home spot is out of sight
     const e = this.awake[i]; if (e.j !== null) { const c = e.cell, L = BALL_L * 2 ** e.j; if (cam.sees(set(T2, (c.x + 0.5) * L, (c.y + 0.5) * L, (c.z + 0.5) * L), L * 0.7)) this.taken.add(e.j, e.key, c.x, c.y, c.z, this.t - 199); else this.taken.del(e.j, e.key); } if (e.rival) e.rival.e = null; this.awake.splice(i, 1); }
-  kill(e) { const i = this.awake.indexOf(e); if (i < 0) return; if (e.j !== null) this.taken.add(e.j, e.key, e.cell.x, e.cell.y, e.cell.z, this.t); if (e.rival) { const v = e.rival; v.e = null; v.k = Math.max(0.2, v.k - rnd(4, 9)); } this.awake.splice(i, 1); }
+  kill(e) { const i = this.awake.indexOf(e); if (i < 0) return; if (e.still) { this.earth.eaten = true; this.earth.e = null; } if (e.j !== null) this.taken.add(e.j, e.key, e.cell.x, e.cell.y, e.cell.z, this.t); if (e.rival) { const v = e.rival; v.e = null; v.k = Math.max(0.2, v.k - rnd(4, 9)); } this.awake.splice(i, 1); }
 
   step(dt, G) {
     const P = G.player, kf = P.kf, D = P.D, C = P.c, cam = G.cam; this.t += dt;
     for (let j = -8; j <= TOP; j++) this.tau[j + 10] += dt * 2 ** -Math.max(0, j - kf - 1);
-    this.wake(dt, G); this.rivalry(dt, G);
+    this.wake(dt, G); this.rivalry(dt, G); const E = this.earth; if (E) this.turn(dt);
     const A = this.awake, V0 = SPEED * D;
     this.phase = ((this.phase || 0) + 1) & 3;
     for (let i = A.length - 1; i >= 0; i--) {
-      const e = A[i]; if (!e) continue;
+      const e = A[i]; if (!e) continue; if (e.still) { e.flash = Math.max(0, e.flash - dt * 1.6); if (dist(e, C) > D * 8) { E.e = null; A.splice(i, 1); } continue; }
       if ((e.think -= dt) <= 0) { e.think = rnd(0.22, 0.42); this.plan(e, G); }
       const tr = 1 - Math.exp(-dt * 3.2);
       e.dir.x += (e.want.x - e.dir.x) * tr; e.dir.y += (e.want.y - e.dir.y) * tr; e.dir.z += (e.want.z - e.dir.z) * tr; if (len(e.dir) < 1e-3) unit(e.dir);
@@ -368,7 +399,7 @@ class Balls {
       if (((e.id & 3) === this.phase)) this.graze(e);
       e.r = Math.cbrt(e.vol); e.rs += (e.r - e.rs) * (1 - Math.exp(-dt * 5)); e.flash = Math.max(0, e.flash - dt * 1.6);
       const k = Math.floor(rungOf(e.rs)); if (k !== e.k) { e.k = k; e.look = lookOf(k, e.seed); e.flash = 0.7; }
-      for (const g of this.solids) push(e, g, e.r);
+      for (const g of this.solids) push(e, g, e.r); if (E && E.e) push(e, E, e.r);
       const d = dist(e, C), px = e.r / Math.max(dist(e, cam.pos), 1e-9) * cam.f;
       if (d > this.far(e, P) && (px < 1.2 || !cam.sees(e, e.r))) this.sleep(i, cam);
     }
@@ -393,6 +424,7 @@ class Balls {
     for (let j = k + 3; j <= TOP; j++) for (const it of this.list(j, G.cam.pos, G.cam.rc(j))) {   // giants: too big to notice you, solid to the touch
       if (it.r <= P.r * NOTICE) continue; drift(it.p, it, j, this.clock(j)); if (dist(it.p, C) - it.r < P.D * 8) this.solids.push({ x: it.p.x, y: it.p.y, z: it.p.z, r: it.r });
     }
+    const E = this.earth; if (E && !E.eaten && !E.e) { if (E.r > P.r * NOTICE) { if (dist(E, C) - E.r < P.D * 8) this.solids.push(E); } else if (dist(E, C) < P.D * 7) E.e = this.spawn(E, E.r, { seed: 0.9, name: 'Earth', still: true, look: E.look, q: E.q }); }
     if (!this.holeEaten && P.r < HOLE_R / EAT && len(C) - HOLE_R < P.D * 8) this.solids.push({ x: 0, y: 0, z: 0, r: HOLE_R, hole: true });
   }
   rivalry(dt, G) {                                      // seven named rivals climb the same ladder and turn up when they are your size
@@ -400,7 +432,7 @@ class Balls {
     for (const v of this.rivals) {
       if (v.e) { v.k = rungOf(v.e.r); continue; }
       const gap = v.k - P.kf, pull = gap > 4 ? 0.25 : gap > 2 ? 0.7 : gap < -4 ? 2.4 : gap < -1.5 ? 1.5 : 1;
-      v.k = Math.min(TOP + 0.8, v.k + dt / rungTime(v.k) * v.skill * pull);
+      v.k = Math.min(TOP + 0.8, v.k + dt * GROWTH / rungTime(v.k) * v.skill * pull);
     }
     if (this.rt > 0 || G.state !== 'play' || G.time < 25) return; this.rt = rnd(9, 16);
     const near = this.rivals.filter(v => !v.e && Math.abs(v.k - P.kf - 0.1) < 1.1); if (!near.length || this.rivals.filter(v => v.e).length > 2) return;
@@ -419,7 +451,7 @@ class Balls {
       if (r > e.r * EAT && r < e.r * NOTICE) { const reach = Math.min(e.r * 4 + r * 1.1, P.D * 1.6); if (gap < reach) { const w = (1 - Math.max(0, gap) / reach) ** 2 / d; fx -= dx * w; fy -= dy * w; fz -= dz * w; fear += w * d; } }
       else if (e.r > r * EAT && r > e.r * 0.16) { const reach = Math.min(e.r * (6 + 8 * e.hot), P.D * 2.6); if (gap < reach) { const s = (r / e.r) ** 1.5 / (gap / e.r + 1.5) * (hero ? 0.6 + 0.7 * e.hot : 1); if (s > bs) { bs = s; best = o; e.preyR = r; e.preyD = gap; } } }
     };
-    for (const o of this.awake) if (o !== e) see(o, o.r, false);
+    for (const o of this.awake) if (o !== e && !o.still) see(o, o.r, false);
     if (G.state === 'play' && G.time > G.shield) see(P.b, P.r, true);
     if (fear > 0.02) { e.mood = 'flee'; norm(set(e.want, fx, fy, fz)); add(e.want, unit(T0), 0.25); norm(e.want); return; }
     if (best) {
@@ -431,11 +463,11 @@ class Balls {
     this.food.each(j, e.x + e.dir.x * R * 0.6, e.y + e.dir.y * R * 0.6, e.z + e.dir.z * R * 0.6, R, () => { const dx = O.x - e.x, dy = O.y - e.y, dz = O.z - e.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), s = d * (1.6 - (dx * e.dir.x + dy * e.dir.y + dz * e.dir.z) / (d * len(e.dir) + 1e-9)); if (s < bd) { bd = s; set(T1, dx, dy, dz); } });
     if (bd < 1e98) norm(cp(e.want, T1)); else { add(e.want, unit(T0), 0.5); norm(e.want); }
   }
-  graze(e) { const j = Math.floor(rungOf(e.r)); for (let i = j - 1; i <= j; i++) this.food.each(i, e.x, e.y, e.z, e.r * 1.12, () => { e.vol += orbVolume(i) * 0.6; this.food.take(i); }); }
+  graze(e) { const j = Math.floor(rungOf(e.r)); for (let i = j - 1; i <= j; i++) this.food.each(i, e.x, e.y, e.z, e.r * 1.12, () => { e.vol += orbBase(i) * 0.6; this.food.take(i); }); }
   clash(G) {                                            // bots eat bots
     const A = this.awake;
     for (let i = 0; i < A.length; i++) for (let k = i + 1; k < A.length; k++) {
-      const a = A[i], b = A[k], dx = a.x - b.x, R = a.r + b.r; if (dx > R || dx < -R) continue;
+      const a = A[i], b = A[k], dx = a.x - b.x, R = a.r + b.r; if (dx > R || dx < -R || a.still || b.still) continue;
       const dy = a.y - b.y, dz = a.z - b.z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > R * R) continue;
       const big = a.r > b.r ? a : b, sm = big === a ? b : a;
       if (big.r > sm.r * EAT && Math.sqrt(d2) < big.r + sm.r * 0.3) { big.vol += sm.vol * 0.8; big.flash = Math.max(big.flash, 0.15); G.fx.gulp(sm, big, sm.r, sm.look.a, 5); this.kill(sm); if (sm === a) { i--; break; } k--; }
@@ -462,16 +494,16 @@ const GROW = [2, 3, 4], FAST = [1.5, 2, 3];
 class Player {
   constructor() { this.c = V(); this.v = V(); this.name = ''; this.reset(V(), 1.05); }
   reset(p, r) {
-    this.seed = Math.random(); cp(this.c, p); set(this.v, 0, 0, 0); this.pending = 0; this.pace = 0; this.tank = 1; this.dry = false; this.boosting = false; this.grow = null; this.fast = null; this.eatenN = 0; this.orbs = 0; this.fo = this.fb = this.big = 0;
-    this.b = { x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, vol: r ** 3, r, rs: r, q: Quat(), flash: 0, gulp: 0 };
-    this.measure(); this.stair = Math.floor(this.kf); this.from = this.stair; this.at = 9; this.k = this.stair; this.best = this.k; this.look = lookOf(this.k, this.seed); this.size(0);
+    this.seed = Math.random(); cp(this.c, p); set(this.v, 0, 0, 0); this.pending = 0; this.flow = 0; this.pace = 0; this.tank = 1; this.dry = false; this.boosting = false; this.grow = null; this.fast = null; this.eatenN = 0; this.orbs = 0; this.fo = this.fb = this.big = 0;
+    this.b = { x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, vol: r ** 3, r, rs: r, q: Quat(), flash: 0 };
+    this.measure(); this.stair = Math.floor(this.kf); this.from = this.stair; this.at = 9; this.rate = 0; this.was = this.kf; this.k = this.stair; this.best = this.k; this.look = lookOf(this.k, this.seed); this.size(0);
   }
   measure() { const b = this.b; this.vol = b.vol; this.r = b.r = Math.cbrt(b.vol); this.kf = Math.log2(this.r); set(this.c, b.x, b.y, b.z); }
   // The view holds still while you visibly double in size, then steps back one rung. That step is the whole progression.
   size(dt) {
-    const f = Math.floor(this.kf); this.at += dt;
+    const f = Math.floor(this.kf); this.rate += ((dt > 0 ? (this.kf - this.was) / dt : 0) - this.rate) * (1 - Math.exp(-dt * 2)); this.was = this.kf; this.at += dt / Math.min(2.8, Math.max(1.1, 0.9 / Math.max(0.01, this.rate)));     // the faster you grow, the quicker the view steps back
     if (f > this.stair || this.kf < this.stair - 0.2) { this.from = this.level; this.stair = f; this.at = 0; }
-    this.level = this.from + (this.stair - this.from) * smooth(0, 2.8, this.at); if (this.at >= 2.8) this.from = this.stair;
+    this.level = this.from + (this.stair - this.from) * smooth(0, 1, this.at); if (this.at >= 1) this.from = this.stair;
     this.D = FRAME * 2 ** this.level;
   }
 
@@ -483,30 +515,30 @@ class Player {
     this.pace += ((G.state === 'play' && !G.input.brake ? mul : 0) - this.pace) * (1 - Math.exp(-dt * 5));
     const s = SPEED * this.D * this.pace, k = 1 - Math.exp(-dt * 7);
     this.v.x += (dir.x * s - this.v.x) * k; this.v.y += (dir.y * s - this.v.y) * k; this.v.z += (dir.z * s - this.v.z) * k;
-    // growth arrives as visible swelling, never as a jump
-    if (this.pending > 0) { const g = Math.min(this.pending, Math.max(this.pending * (1 - Math.exp(-dt * 3.5)), b.vol * 1e-6), b.vol * 0.9 * dt); this.pending -= g; b.vol += g; }
+    // growth is a current, not a string of bites: what you eat fills a pool, and the pool drains into you at a rate that itself changes smoothly
+    this.flow += (this.pending * 0.9 - this.flow) * (1 - Math.exp(-dt * 3.6)); { const g = Math.max(0, Math.min(this.pending, this.flow * dt, b.vol * 0.9 * dt)); this.pending -= g; b.vol += g; }
     b.vx = this.v.x; b.vy = this.v.y; b.vz = this.v.z; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; roll(b, dt);
     for (const g of G.balls.solids) push(b, g, b.r);
-    this.measure(); b.rs += (b.r - b.rs) * (1 - Math.exp(-dt * 9)); b.flash = Math.max(0, b.flash - dt * 1.1); b.gulp = Math.max(0, b.gulp - dt * 4);
+    this.measure(); b.rs += (b.r - b.rs) * (1 - Math.exp(-dt * 9)); b.flash = Math.max(0, b.flash - dt * 1.1);
     if (G.state === 'play') { this.feed(G); this.hunt(G); }
     this.size(dt);
     const f = Math.floor(this.kf);
     if (f > this.k && G.state === 'play') { this.k = f; this.look = lookOf(f, this.seed); b.flash = 1; G.onRung(f); this.best = Math.max(this.best, f); }
     else if (f < this.k && this.kf < this.k - 0.15) { this.k = f; this.look = lookOf(f, this.seed); }
   }
-  feed(G) {
-    const m = this.grow ? GROW[this.grow.i] : 1, k = Math.floor(this.kf), b = this.b;
-    for (let j = k - 2; j <= k + 1 && j <= this.kf + RIPE; j++) G.food.each(j, b.x, b.y, b.z, b.r * 1.3 + ORB_S * 2 ** j, () => {
-      this.orbs++; G.fx.sip(O, b, O.r, O.hue, O.kind);
-      if (O.kind >= 3) this.fast = { i: O.kind - 3, t: 36 }; else if (O.kind >= 0) this.grow = { i: O.kind, t: 36 };
-      if (O.kind >= 0) G.onPick(O.kind); this.pending += orbVolume(j) * m; this.fo += orbVolume(j) * m / this.vol; if (j >= k) { this.big++; b.gulp = Math.max(b.gulp, 0.5); } G.food.take(j);
-    });
+  feed(G) {                                             // every orb inside your reach starts to fall; one you are already touching counts at once
+    const k = Math.floor(this.kf), b = this.b, R = b.r * pull(this.kf);
+    for (let j = k - 2; j <= k + 1 && j <= this.kf + RIPE; j++) G.food.each(j, b.x, b.y, b.z, R + ORB_S * 2 ** j, d => { if (d < b.r || !G.fx.fall(O, b, j)) this.land({ j, kind: O.kind }, G); G.food.take(j); });
+  }
+  land(s, G) {
+    if (G.state !== 'play') return; const v = GROWTH * orbVolume(s.j) * (this.grow ? GROW[this.grow.i] : 1); this.orbs++; this.pending += v; this.fo += v / this.vol; if (s.j >= Math.floor(this.kf)) this.big++;
+    if (s.kind >= 3) this.fast = { i: s.kind - 3, t: 36 }; else if (s.kind >= 0) this.grow = { i: s.kind, t: 36 }; if (s.kind >= 0) G.onPick(s.kind);
   }
   hunt(G) {                                             // touch something smaller and it is yours; touch something bigger and you are lunch
     const A = G.balls.awake, b = this.b;
     for (let i = A.length - 1; i >= 0; i--) {
       const e = A[i]; if (!e) continue; const d = dist(e, b); if (d > b.r + e.r) continue;
-      if (b.r > e.r * EAT) { if (d < b.r + e.r * 0.8) { this.pending += e.vol * BITE; this.fb += e.vol * BITE / this.vol; this.eatenN++; b.gulp = 1; G.fx.swallow(e, b); G.fx.gulp(e, b, e.r, e.look.a, 9); G.onEat(e); G.balls.kill(e); } }
+      if (b.r > e.r * EAT) { if (d < b.r + e.r * 0.8) { this.pending += GROWTH * e.vol * BITE; this.fb += GROWTH * e.vol * BITE / this.vol; this.eatenN++; G.fx.swallow(e, b); G.fx.gulp(e, b, e.r, e.look.a, 9); G.onEat(e); G.balls.kill(e); } }
       else if (e.r > b.r * EAT && e.r < b.r * NOTICE && G.time > G.shield && d < e.r) { e.vol += b.vol; e.flash = 0.4; G.fx.gulp(b, e, b.r, this.look.a, 14); G.onDeath(e); return; }
     }
     if (!G.balls.holeEaten && this.r > HOLE_R * 1.05 && len(this.c) < this.r + HOLE_R * 0.3) { G.balls.holeEaten = true; this.pending += HOLE_R ** 3; G.onWin(); }
@@ -582,11 +614,11 @@ void main() {
   float t = float(h.z & 65535u) * I16; float q = t / uPick; vKind = q >= 1.0 || ripe <= 0.02 ? -1 : q < 0.34 ? 0 : q < 0.47 ? 1 : q < 0.53 ? 2 : q < 0.80 ? 3 : q < 0.94 ? 4 : 5;
   float hue = float(h.y & 65535u) * I16; vC = PAL[int(min(7.0, hue * 8.0))];
   float lum = 0.5 + 2.2 * pow(fract(hue * 113.7), 4.0), edge = 1.0 - smoothstep(0.55, 1.0, dc / uReach), deep = clamp(log2(max(w, 1.0)) / 5.0, 0.0, 1.0);
-  float disc = px * ripe, star = 1.0 - smoothstep(1.2, 2.8, disc), sp = (0.95 + 0.75 * clamp(lum - 0.8, 0.0, 1.0));
+  bool pick = vKind >= 0; float disc = pick ? min(px, 4.6) : 0.0, star = pick ? 1.0 - smoothstep(1.2, 2.8, disc) : 1.0, sp = pick ? 1.2 : mix(0.8, 1.35, smoothstep(0.6, 7.0, px * near));   // orbs are pixels of light; only power-ups have a body
   float flux = clamp(pow(px * 0.8, 0.6), 0.10, 1.0);
   float I = mix(1.0, lum * flux * (0.9 + 0.1 * sin(uTime * (1.0 + hue * 3.0) + hue * 90.0)), star);
-  float k = vKind >= 0 ? 1.75 : 1.0, R = max(disc * k * 1.9, sp * 2.4 * star);
-  vK = vec4(star, I * edge * near * uW * mix(1.0, 0.42, deep), R / max(disc * k, 1e-5), R); gl_PointSize = min(R * 2.0 * uDpr, 500.0);
+  float k = 1.75, R = max(disc * k * 1.9, sp * 2.4 * star);
+  vK = vec4(star, I * edge * near * uW * mix(1.0, 0.42, deep), R / max(disc * k, 1e-5), pick ? R : R / sp); gl_PointSize = min(R * 2.0 * uDpr, 500.0);
 }`;
 const orbFS = HEAD + `
 flat in vec3 vC; flat in vec4 vK; flat in int vKind; uniform sampler2D uIcons; uniform float uTime; out vec4 o;
@@ -599,7 +631,7 @@ void main() {
   float halo = 0.42 * exp(-max(rr - 1.0, 0.0) * 3.4) * (1.0 - disc) * (1.0 - vK.x) * win;
   float psf = (exp(-dp * dp * 1.1) + 0.10 * exp(-dp * dp * 0.22)) * win * vK.x;
   vec3 hc = vKind >= 0 ? (vKind == 0 ? vec3(.3,1,.4) : vKind == 1 ? vec3(1,.4,.8) : vKind == 2 ? vec3(.3,.6,1) : vec3(1,.85,.35)) : vC;
-  o = vec4((base * disc + hc * halo + mix(vC, vec3(0.72, 0.84, 1.0), 0.55) * psf * 1.1) * vK.y, disc * vK.y);
+  o = vec4((base * disc + hc * halo + mix(vC, vec3(0.72, 0.84, 1.0), 0.40) * psf * 1.1) * vK.y, disc * vK.y);
 }`;
 const dotVS = HEAD + LATTICE + `
 uniform float uPeak, uCap, uLens; uniform vec3 uCol, uSun; flat out vec4 vC; flat out vec3 vS; flat out float vR;
@@ -643,7 +675,7 @@ vec3 qrot(vec4 q, vec3 v) { vec3 t = 2.0 * cross(q.xyz, v); return v + q.w * t +
 `;
 const ballVS = HEAD + DEPTH + INST;
 const ballFS = HEAD + DEPTH + NOISE + QROT + `
-flat in vec4 a0, a1, a2, a3, a4, a5, a6; in vec3 vP; uniform mat3 uView; uniform vec3 uSun, uHaze; uniform float uTime, uPx, uDpr; out vec4 o;
+flat in vec4 a0, a1, a2, a3, a4, a5, a6; in vec3 vP; uniform mat3 uView; uniform vec3 uSun, uHaze; uniform float uTime, uPx, uDpr; uniform sampler2D uLand; out vec4 o;
 
 void crater(vec3 p, float s, float amt, float seed, inout vec3 g, inout float al) {     // one size of crater: floor, rim, slope
   vec3 q = p * s + seed * 19.0, b = floor(q - 0.5);
@@ -665,11 +697,13 @@ void main() {
     if (rough < 0.5) { float cap = smoothstep(0.90, 0.95, abs(n.y) + (f2.x - 0.5) * 0.10); col = mix(col, C, cap); col *= 0.85 + 0.3 * f.x; }
     g *= 0.30 * rough + 0.08;
   } else if (mode == 1) {
-    vec4 f = fbd(sp * 1.7, det); float hgt = f.x, land = smoothstep(0.475, 0.50, hgt), f2 = fbm(sp * 5.0, max(det - 1, 1)); g = f.yzw * 0.35 * land;
-    vec3 veg = mix(B, B * vec3(1.7, 1.35, 0.8) + 0.03, smoothstep(0.45, 0.62, f2)); veg = mix(veg, vec3(0.5, 0.45, 0.4), smoothstep(0.62, 0.74, hgt)); vec3 sea = mix(A * 0.55, A * 1.6 + 0.02, smoothstep(0.36, 0.49, hgt));
-    col = mix(sea, veg, land); col = mix(col, vec3(0.86, 0.92, 0.98), smoothstep(0.80, 0.86, abs(n.y) + (f2 - 0.5) * 0.18));
-    vec3 cp = n * 2.3 + seed * 11.0 + vec3(uTime * 0.012, 0, 0); float cl = fbm(cp + fbm(cp * 1.7, 3) * 1.4, det); cl = smoothstep(0.50, 0.70, cl); col = mix(col, C * 0.95, cl * 0.9); g *= 1.0 - cl;
-    vec3 H = normalize(L - u); em += vec3(1.0, 0.93, 0.8) * pow(max(dot(N, H), 0.0), 60.0) * (1.0 - land) * (1.0 - cl) * 0.7;
+    vec4 f = fbd(sp * (rough > 1.5 ? 5.0 : 1.7), rough > 1.5 ? min(det, 4) : det); float hgt = f.x; vec3 map = vec3(0); bool real = rough > 1.5;
+    if (real) { map = textureLod(uLand, vec2(atan(n.x, n.z) / 6.2831853 + 0.5, 0.5 - asin(clamp(n.y, -1.0, 1.0)) / 3.14159265), 0.0).rgb; hgt = 0.4875 + (map.r - 0.5) * 0.25 + (f.x - 0.47) * 0.16; }     // the real coastlines, roughened by noise
+    float land = smoothstep(0.475, 0.50, hgt), f2 = fbm(sp * 5.0, real ? clamp(det - 1, 1, 3) : max(det - 1, 1)); g = f.yzw * 0.35 * land;
+    vec3 veg = mix(B, B * vec3(1.7, 1.35, 0.8) + 0.03, smoothstep(0.45, 0.62, f2)); veg = mix(veg, vec3(0.5, 0.45, 0.4), smoothstep(0.62, 0.74, hgt)); if (real) veg = mix(veg, vec3(0.33, 0.215, 0.095) * (0.65 + 0.7 * f2), smoothstep(0.10, 1.0, map.g + (f2 - 0.47) * 1.1) * 0.9); vec3 sea = mix(A * 0.55, A * 1.6 + 0.02, smoothstep(0.36, 0.49, hgt));
+    col = mix(sea, veg, land); col = mix(col, vec3(0.86, 0.92, 0.98), real ? max(smoothstep(0.4, 0.6, map.b + (f2 - 0.47) * 0.3), smoothstep(0.965, 0.985, n.y + (f2 - 0.5) * 0.04)) : smoothstep(0.80, 0.86, abs(n.y) + (f2 - 0.5) * 0.18));
+    vec3 cp = n * (real ? 3.4 : 2.3) + seed * 11.0 + vec3(uTime * 0.012, 0, 0); float cl = fbm(cp + fbm(cp * 1.7, real ? 2 : 3) * 1.4, real ? min(det, 4) : det); cl = real ? smoothstep(0.50, 0.76, cl) * (0.55 + 0.75 * fbm(n * 17.0 + 3.0, min(det, 2))) : smoothstep(0.50, 0.70, cl); col = mix(col, C * 0.95, cl * 0.9); g *= 1.0 - cl;
+    vec3 H = normalize(L - u); em += vec3(1.0, 0.93, 0.8) * pow(max(dot(N, H), 0.0), real ? 190.0 : 60.0) * (1.0 - land) * (1.0 - cl) * (real ? 0.35 : 0.7);
   } else if (mode == 2) {
     float ph = seed * 40.0; vec3 q = vec3(n.x, n.y * 2.2, n.z); float w1 = fbm(q * 2.4 + ph + vec3(uTime * 0.01, 0, 0), min(det, 4)) - 0.47, w2 = fbm(vec3(n.x, n.y * 4.0, n.z) * 5.5 + ph + w1 * 3.0, max(det - 1, 1)) - 0.47;
     float y = n.y + (w1 * 0.10 + w2 * 0.07) * rough, bd = vn(vec3(y * 7.0 + ph, seed, 1.0)) * 0.6 + vn(vec3(y * 17.0 + ph, 4.0, seed)) * 0.4, b2 = vn(vec3(y * 41.0 + ph, 8.0, seed));
@@ -774,13 +808,13 @@ void main() { vec3 c = texture(uT, vU).rgb; if (!(c.r + c.g + c.b < 1e4)) c = ve
 return { auraFS, ballFS, ballVS, dotFS, dotVS, downFS, endFS, fullVS, holeFS, holeVS, orbFS, orbVS, skyFS, sparkFS, sparkVS, starFS, starVS, upFS };
 })();
 // ---- camera.js
-const { Camera, LEAN, REST, Z_MIN, findStart } = (() => {
+const { Camera, LEAN, REST, Z_MIN, beside, findStart } = (() => {
 // The camera: chase view, first person, free zoom out to the whole galaxy, and the opening dive.
 
 
 
 const Q = Quat(), A = V(), W = V(), up = V();
-const Z_MIN = 0.024, REST = 0.438;                // closest zoom, and where the zoom rests: 75% of the way up the bar
+const Z_MIN = 0.024, REST = 0.70;                 // closest zoom, and where the zoom rests: about 70% of the way up the bar
 const LEAN = 0.40;                               // the camera looks down past the ball by this much, so the ball is dead centre and the way ahead stays clear above it
 class Camera {
   constructor() { this.q = Quat(); this.steer = Quat(); this.heading = V(0, 0, -1); this.pos = V(); this.f = V(0, 0, -1); this.u = V(0, 1, 0); this.rt = V(1, 0, 0); this.focus = V(); this.z = this.zu = REST; this.base = Quat(); this.rx = 0; this.ry = 0; this.unit = 14; this.dist = 14; this.locked = false; this.resize(1280, 800); }
@@ -833,6 +867,8 @@ class Camera {
 
 // Pick a random place to start: in the spiral, away from anything huge, with a clear path for the dive and colossi in the first view.
 const wide = (px, py, pz) => { const out = []; for (let j = 4; j <= TOP; j++) { const L = BALL_L * 2 ** j, x0 = Math.floor(px / L), y0 = Math.floor(py / L), z0 = Math.floor(pz / L); for (let z = -1; z <= 1; z++) for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) if (ballAt(j, x0 + x, y0 + y, z0 + z)) { const d = Math.sqrt((B.x - px) ** 2 + (B.y - py) ** 2 + (B.z - pz) ** 2); out.push({ x: B.x, y: B.y, z: B.z, r: B.r, a: B.r / d, d }); } } return out; };
+// where Earth goes so that it hangs beside your ball in the first view: to the left on a wide screen, above on a phone
+function beside(p, q, aspect) { const wide = aspect > 1, d = rot(V(), q, wide ? -0.36 : -0.05, wide ? 0.11 : 0.36, -1), k = EARTH_R / Math.sin(wide ? 0.185 : 0.15) / len(d); return V(p.x + d.x * k, p.y + d.y * k, p.z + d.z * k); }
 function findStart(cam, D) {
   let best = null; cam.D = D; cam.tilt = 0;
   for (let n = 0; n < 90 && !(best && best.s > 5.5 && n > 25); n++) {
@@ -846,32 +882,45 @@ function findStart(cam, D) {
     }
     if (best && bs <= best.s) continue;
     qcp(to, bq); rot(f, to, 0, 0, -1); const yaw = Math.atan2(-f.x, -f.z) + (Math.random() < 0.5 ? 0.9 : -0.9); qmul(from, qaxis(Quat(), 0, 1, 0, yaw), qaxis(Quat(), 1, 0, 0, -0.62));
-    cam.from = from; cam.to = to; let clear = true;
+    cam.from = from; cam.to = to; let clear = true; const E = beside(p, to, cam.aspect), ed = dist(E, p), eh = Math.asin(EARTH_R / ed);
+    for (const b of big) if (b.d < ed * 1.6 && Math.acos(clamp(((b.x - p.x) * (E.x - p.x) + (b.y - p.y) * (E.y - p.y) + (b.z - p.z) * (E.z - p.z)) / b.d / ed, -1, 1)) < eh + Math.asin(Math.min(1, b.a * 1.3)) + 0.03) clear = false;     // nothing big in front of it
     for (let i = 0; i <= 90 && clear; i++) {
-      cam.path(i / 90, p, D); const lo = Math.max(0, Math.floor(Math.log2(cam.unit / 90)));
+      cam.path(i / 90, p, D); if (dist(cam.pos, E) < EARTH_R * 1.5) clear = false; const lo = Math.max(0, Math.floor(Math.log2(cam.unit / 90)));
       for (let j = lo; j <= TOP && clear; j++) { const L = BALL_L * 2 ** j, x0 = Math.floor(cam.pos.x / L), y0 = Math.floor(cam.pos.y / L), z0 = Math.floor(cam.pos.z / L); for (let z = -1; z <= 1 && clear; z++) for (let y = -1; y <= 1 && clear; y++) for (let x = -1; x <= 1; x++) if (ballAt(j, x0 + x, y0 + y, z0 + z) && Math.sqrt((B.x - cam.pos.x) ** 2 + (B.y - cam.pos.y) ** 2 + (B.z - cam.pos.z) ** 2) < B.r * 1.5) { clear = false; break; } }
     }
-    if (!clear) continue; best = { s: bs, p, from, to };
+    if (!clear) continue; best = { s: bs, p, from, to, earth: E };
   }
   return best;
 }
-return { Camera, LEAN, REST, Z_MIN, findStart };
+return { Camera, LEAN, REST, Z_MIN, beside, findStart };
 })();
 // ---- fx.js
 const { Fx, orbColor } = (() => {
-// Short-lived sparks: orbs being drunk in, balls being swallowed, and the shock ring when you climb a rung.
+// Short-lived sparks: orbs falling in under your gravity, balls being swallowed, and the shock ring when you climb a rung.
+
 
 
 const T = V(), PAL = [[0.08, 0.55, 1], [0.1, 0.95, 0.55], [1, 0.2, 0.55], [1, 0.62, 0.08], [0.5, 0.26, 1], [1, 0.28, 0.14], [0.42, 0.95, 0.14], [0.55, 0.8, 1]];
 const orbColor = h => PAL[Math.min(7, Math.floor(h * 8))];
 class Fx {
-  constructor() { this.a = []; this.m = []; }
-  clear() { this.a.length = this.m.length = 0; }
+  constructor() { this.a = []; this.m = []; this.f = []; }
+  clear() { this.a.length = this.m.length = this.f.length = 0; }
   swallow(e, to) { this.m.push({ x: e.x, y: e.y, z: e.z, r: e.rs, look: e.look, q: e.q, to, t: 0 }); }
   put(x, y, z, r, c, life, to, vx = 0, vy = 0, vz = 0) { if (this.a.length < 700) this.a.push({ x, y, z, r, c, t: 0, life, to, vx, vy, vz, x0: x, y0: y, z0: z }); }
-  sip(o, p, r, hue, kind) { this.put(o.x, o.y, o.z, r * (kind >= 0 ? 1.6 : 1), kind >= 0 ? [1, 1, 1] : orbColor(hue), 0.26, p); }
+// an orb caught by your gravity: it lets go of its place, curves in and speeds up until it hits you. It counts when it lands
+  fall(o, p, j) {
+    if (this.f.length > 900) return false; const x = o.x - p.x, y = o.y - p.y, z = o.z - p.z; unit(T); let a = y * T.z - z * T.y, b = z * T.x - x * T.z, c = x * T.y - y * T.x; const l = Math.sqrt(a * a + b * b + c * c) + 1e-9;
+    this.f.push({ x: o.x, y: o.y, z: o.z, sx: a / l, sy: b / l, sz: c / l, r: o.kind >= 0 ? o.r * 1.3 : 0, c: o.kind >= 0 ? [1, 1, 1] : orbColor(o.hue), glow: 0.7, t: 0, j, kind: o.kind }); return true;
+  }
   gulp(e, p, r, c, n) { for (let i = 0; i < n; i++) { unit(T); this.put(e.x + T.x * r * 0.7, e.y + T.y * r * 0.7, e.z + T.z * r * 0.7, r * rnd(0.12, 0.34), c, rnd(0.3, 0.6), p); } }
-  step(dt) {
+  step(dt, p, land) {
+    const F = this.f, R = p.r;
+    for (let i = F.length - 1; i >= 0; i--) {
+      const s = F[i]; s.t += dt; const g = smooth(0, 0.3, s.t); s.x += p.vx * dt * g; s.y += p.vy * dt * g; s.z += p.vz * dt * g;
+      const x = p.x - s.x, y = p.y - s.y, z = p.z - s.z, d = Math.sqrt(x * x + y * y + z * z) + 1e-9, v = R * (0.5 + 9 * s.t + 14 * s.t * s.t) * dt, w = R * 1.3 * smooth(0, 0.12, s.t) * Math.exp(-s.t * 2.5) * dt;
+      s.glow = 0.7 + 0.9 * smooth(R * 2.6, R, d); if (d - v <= R) { F[i] = F[F.length - 1]; F.pop(); land(s); continue; }
+      s.x += x / d * v + s.sx * w; s.y += y / d * v + s.sy * w; s.z += z / d * v + s.sz * w;
+    }
     for (let i = this.m.length - 1; i >= 0; i--) { const s = this.m[i]; s.x += s.to.vx * dt; s.y += s.to.vy * dt; s.z += s.to.vz * dt; if ((s.t += dt / 0.22) >= 1) this.m.splice(i, 1); }
     for (let i = this.a.length - 1; i >= 0; i--) {
       const s = this.a[i]; s.t += dt / s.life; if (s.t >= 1) { this.a[i] = this.a[this.a.length - 1]; this.a.pop(); continue; }
@@ -907,8 +956,9 @@ class Renderer {
     }
     this.empty = gl.createVertexArray(); this.inst = new Float32Array(IMAX * IS); this.vao = gl.createVertexArray(); this.ibuf = gl.createBuffer();
     gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.ibuf); gl.bufferData(gl.ARRAY_BUFFER, this.inst.byteLength, gl.DYNAMIC_DRAW); for (let i = 0; i < 7; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, IS * 4, i * 16); gl.vertexAttribDivisor(i, 1); }
-    this.sparks = new Float32Array(800 * 8); this.svao = gl.createVertexArray(); this.sbuf = gl.createBuffer(); this.points(this.svao, this.sbuf, this.sparks, gl.DYNAMIC_DRAW);
-    this.cloud(); this.icons(); this.masks = { orb: new Map(), dot: new Map() }; this.scale = 1; this.list = []; this.sun = null; this.t = 0; this.kick = 0; this.lowest = 0.5;
+    this.sparks = new Float32Array(1700 * 8); this.svao = gl.createVertexArray(); this.sbuf = gl.createBuffer(); this.points(this.svao, this.sbuf, this.sparks, gl.DYNAMIC_DRAW);
+    this.cloud(); this.icons(); this.land = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.land); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, earthMap()); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.activeTexture(gl.TEXTURE0);     // unit 2 always holds the map of Earth
+    this.masks = { orb: new Map(), dot: new Map() }; this.scale = 1; this.list = []; this.sun = null; this.t = 0; this.kick = 0; this.lowest = 0.5;
   }
   points(vao, buf, data, mode) { const gl = this.gl; gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, mode); for (let i = 0; i < 2; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); } }
   cloud() {                                             // resolved stars of the spiral, at true positions
@@ -965,11 +1015,13 @@ class Renderer {
     if (look.moon && px > 7 && !o.moon) { const a = this.t * 0.22 + look.seed * 40, s = r * (2.1 + look.seed); this.add(x + Math.cos(a) * s, y + Math.sin(a * 0.9) * s * 0.35, z + Math.sin(a) * s, r * (0.14 + 0.12 * look.seed), lookOf(8 + Math.floor(look.seed * 3), look.seed), qaxis(Quat(), 0, 1, 0, a), 0, { moon: 1, haze: e.haze }); }
     return e;
   }
+  clear(e) { return { haze: 0.14 * (1 - Math.exp(-Math.max(0, Math.log2(dist(e, this.cam.pos) / this.unit) - 1.2) / 6)) }; }     // Earth stays crisp at any distance
   lens(o) { return smooth(-1.1, -2.1, o); }               // how much a ball of this size shrinks away in front of the lens instead of flying through it
   gather(G) {
     const c = this.cam, B = G.balls, P = G.player, kc = Math.log2(this.unit / FRAME); this.list.length = 0; this.seen = [];
-    if (!(c.fp > 0.55)) { const p = P.b; this.add(p.x, p.y, p.z, p.rs * (1 + 0.07 * Math.sin(p.gulp * 3.14)), P.look, p.q, p.flash, { haze: 0, tag: 'me' }); }
-    for (const e of B.awake) { const o = Math.log2(e.rs) - 0.5 - kc, i = this.add(e.x, e.y, e.z, e.rs * mix(1, smooth(0.08, 0.95, dist(e, c.pos) / this.unit), this.lens(o)), e.look, e.q, e.flash, {}); if (i) { i.e = e; this.seen.push(i); } }
+    if (!(c.fp > 0.55)) { const p = P.b; this.add(p.x, p.y, p.z, p.rs, P.look, p.q, p.flash, { haze: 0, tag: 'me' }); }
+    for (const e of B.awake) { const o = Math.log2(e.rs) - 0.5 - kc, i = this.add(e.x, e.y, e.z, e.rs * mix(1, smooth(0.08, 0.95, dist(e, c.pos) / this.unit), this.lens(o)), e.look, e.q, e.flash, e.still ? this.clear(e) : {}); if (i) { i.e = e; this.seen.push(i); } }
+    const E = B.earth; if (E && !E.eaten && !E.e) { const i = this.add(E.x, E.y, E.z, E.r, E.look, E.q, 0, this.clear(E)); if (i && i.px > 6) { i.earth = true; this.seen.push(i); } }
     for (const m of G.fx.m) { const k = m.t * m.t; this.add(m.x + (m.to.x - m.x) * k, m.y + (m.to.y - m.y) * k, m.z + (m.to.z - m.z) * k, m.r * (1 - 0.8 * m.t), m.look, m.q, 0, {}); }
     for (let j = Math.max(-7, Math.floor(kc) - 5); j <= TOP; j++) {
       const o = j - kc, cap = c.cap(j), soft = smooth(3.5, 5, o), tau = B.clock(j);
@@ -998,7 +1050,7 @@ class Renderer {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     u = this.common(this.use('star')); gl.uniform3fv(u.uCam, cg); gl.uniform1f(u.uS, RG / this.unit); gl.uniform1f(u.uNear, 0.006 + 0.05 * this.unit / RG); gl.bindVertexArray(this.cvao); gl.drawArrays(gl.POINTS, 0, this.nStar);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-    if (n) { gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.ibuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.inst.subarray(0, n * IS)); u = this.common(this.use('ball')); gl.uniform1f(u.uAura, 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }
+    if (n) { gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.ibuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.inst.subarray(0, n * IS)); u = this.common(this.use('ball')); gl.uniform1f(u.uAura, 0); gl.uniform1i(u.uLand, 2); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }
     gl.depthMask(false);
     if (n) { u = this.common(this.use('aura')); gl.uniform1f(u.uAura, 1); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }
     if (!B.holeEaten) { const d = len(c.pos), px = HOLE_R / d * c.fpx; this.holePx = px; if (px > 0.4) { gl.bindVertexArray(this.empty); u = this.common(this.use('hole')); gl.uniform4f(u.uC, -c.pos.x / d, -c.pos.y / d, -c.pos.z / d, d / this.unit); gl.uniform1f(u.uR, HOLE_R / this.unit); gl.uniform1f(u.uGain, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
@@ -1010,6 +1062,7 @@ class Renderer {
   }
   spark(G) {
     const f = this.sparks, U = this.unit, c = this.cam, gl = this.gl; let n = 0; for (const s of G.fx.a) { const k = s.to ? 1 - s.t * 0.55 : 1 - s.t, a = s.to ? 1 : (1 - s.t); f.set([(s.x - c.pos.x) / U, (s.y - c.pos.y) / U, (s.z - c.pos.z) / U, s.r * k / U, s.c[0], s.c[1], s.c[2], a], n * 8); n++; }
+    for (const s of G.fx.f) { const b = s.glow; f.set([(s.x - c.pos.x) / U, (s.y - c.pos.y) / U, (s.z - c.pos.z) / U, s.r / U, s.c[0] * b, s.c[1] * b, s.c[2] * b, 1], n * 8); n++; }
     if (!n) return; gl.bindVertexArray(this.svao); gl.bindBuffer(gl.ARRAY_BUFFER, this.sbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, f.subarray(0, n * 8)); this.common(this.use('spark')); gl.drawArrays(gl.POINTS, 0, n);
   }
   finish(G, dt) {
@@ -1100,12 +1153,12 @@ class Hud {
       // names: players near your size, and what the giants are and how many times wider than you
       const small = Math.min(w, h) < 520, cand = [], me = c.fp > 0.5 ? 0 : P.r / c.dist * c.fpx * 1.04;   // names of things hidden behind your ball stay hidden
 
-      for (const s of G.view.seen) { const r = s.e ? s.e.rs : s.r, big = r / P.r; if (s.e ? s.px > 13 && big > 0.3 : big > NOTICE && s.px > 20) cand.push([s, r, big, s.e ? s.px + 25 : s.px]); }
+      for (const s of G.view.seen) { const r = s.e ? s.e.rs : s.r, big = r / P.r; if (s.e ? s.px > 13 && big > 0.3 : big > NOTICE && s.px > 20) cand.push([s, r, big, s.earth ? 1e6 : s.e ? s.px + 25 : s.px]); }
       cand.sort((a, b) => b[3] - a[3]); let giants = 0, near = 0; const used = [];
       for (const [s, r, big] of cand) {
-        const g = !s.e; if (g ? ++giants > (small ? 2 : 4) : ++near > (small ? 6 : 12)) continue; const p = this.proj(s); if (p.z <= 0 || p.x < 30 || p.x > w - 30 || p.y < 20 || p.y > h - 20) continue; if (small ? p.y < 125 : (p.x < 275 && p.y < 310) || (p.x > w - 300 && p.y < 195)) continue;   // never over the panels
+        const g = !s.e, rk = Math.min(TOP, Math.floor(rungOf(r))), nm = s.earth ? 'Earth' : rk === 12 ? 'Earth twin' : RUNGS[rk]; if (g ? ++giants > (small ? 2 : 4) : ++near > (small ? 6 : 12)) continue; const p = this.proj(s); if (p.z <= 0 || p.x < 30 || p.x > w - 30 || p.y < 20 || p.y > h - 20) continue; if (small ? p.y < 125 : (p.x < 275 && p.y < 310) || (p.x > w - 300 && p.y < 195)) continue;   // never over the panels
         const y = p.y + (g ? Math.min(s.px * 0.98, h) + 15 : 0); if (p.z > c.dist && Math.hypot(p.x - w / 2, y - h / 2) < me) continue; if (used.some(q => Math.abs(q[0] - p.x) < 80 && Math.abs(q[1] - y) < 28)) continue; used.push([p.x, y]);
-        if (g) { x.globalAlpha = a0 * 0.8 * smooth(20, 34, s.px); x.fillStyle = '#e3ebff'; x.strokeStyle = 'rgba(4,6,16,.7)'; x.lineWidth = 3; x.font = '600 12.5px system-ui, sans-serif'; x.strokeText(RUNGS[Math.min(TOP, Math.floor(rungOf(r)))], p.x, y); x.fillText(RUNGS[Math.min(TOP, Math.floor(rungOf(r)))], p.x, y); x.globalAlpha *= 0.85; x.font = '500 11.5px system-ui, sans-serif'; x.strokeText(times(big) + ' your size', p.x, y + 14); x.fillText(times(big) + ' your size', p.x, y + 14); }
+        if (g) { x.globalAlpha = a0 * 0.8 * smooth(20, 34, s.px); x.fillStyle = '#e3ebff'; x.strokeStyle = 'rgba(4,6,16,.7)'; x.lineWidth = 3; x.font = '600 12.5px system-ui, sans-serif'; x.strokeText(nm, p.x, y); x.fillText(nm, p.x, y); x.globalAlpha *= 0.85; x.font = '500 11.5px system-ui, sans-serif'; x.strokeText(times(big) + ' your size', p.x, y + 14); x.fillText(times(big) + ' your size', p.x, y + 14); }
         else { const fs = clamp(s.px * 0.30, 11, 20), danger = big > EAT, food = big < 1 / EAT; x.globalAlpha = a0 * smooth(13, 20, s.px) * 0.95; x.font = '700 ' + fs + 'px system-ui, sans-serif'; x.lineWidth = 3; x.strokeStyle = 'rgba(4,6,16,.75)'; const yy = p.y + s.px + fs * 0.9; x.strokeText(s.e.name, p.x, yy); x.fillStyle = danger ? '#ff9d8c' : food ? '#a9f5c0' : '#fff'; x.fillText(s.e.name, p.x, yy); }
       }
       if (G.time > G.shield) for (const e of G.balls.awake) {                                       // something that can eat you is close and out of view
@@ -1134,7 +1187,7 @@ const { BUILD } = (() => {
 
 
 
-const BUILD = '202612260434';
+const BUILD = '202612260458';
 const q = new URLSearchParams(location.search), $ = id => document.getElementById(id), buzz = s => { try { window.webkit.messageHandlers.haptic.postMessage(s); } catch (e) { } };
 class Game {
   constructor() {
@@ -1147,16 +1200,16 @@ class Game {
   fit() { const w = innerWidth, h = innerHeight; this.dpr = Math.min(devicePixelRatio || 1, 2); this.cam.resize(w, h); this.view.resize(w, h, this.dpr); this.hud.resize(w, h, this.dpr); }
   scene() {                                             // a new place in the galaxy, seen from outside
     const r = q.has('r') ? +q.get('r') : 2 ** (+(q.get('k') || 0) + 0.06); this.food.reset(); this.fx.clear(); this.player.reset(V(), r); this.balls.reset(this.player.kf); const s = this.start = findStart(this.cam, this.player.D) || { p: V(RG * 0.45, 0, 0), from: look(Quat(), V(0, -0.5, -1)), to: Quat() };
-    this.player.reset(s.p, r); this.cam.D = this.player.D; this.cam.begin(this, s); this.cam.path(0, s.p, this.player.D);
+    this.balls.settle(s.earth || beside(s.p, s.to, this.cam.aspect), s.p); this.player.reset(s.p, r); this.cam.D = this.player.D; this.cam.begin(this, s); this.cam.path(0, s.p, this.player.D);
   }
   play() {
     if (this.state === 'intro' || this.state === 'play') return; if (this.state === 'dead') this.scene(); const n = $('name').value.trim().slice(0, 16); localStorage.setItem('ga3_name', n); this.player.name = n; $('name').blur(); this.time = 0; this.won = false; this.input.lock = false; this.hud.help(false); $('won').classList.remove('on');
     this.cam.begin(this, this.start); this.state = 'intro'; this.hud.show('intro'); buzz('light'); if (q.has('nointro')) this.cam.t = 6.2;
   }
-  onLanded() { this.state = 'play'; this.time = 0; this.hud.show('play'); this.hud.banner(RUNGS[this.player.k], 'Eat glowing orbs and anything smaller than you'); }
-  onRung(k) { this.view.kick = 1; this.hud.banner(RUNGS[k], k >= TOP ? 'Only Gargantua is left. Go to the centre' : 'You are now ' + km(2 ** k) + ' in radius'); buzz('success'); if (k > this.best) { this.best = k; localStorage.setItem('ga3_best', k); } (this.log = this.log || []).push([k, +this.time.toFixed(1)]); }
+  onLanded() { this.state = 'play'; this.time = 0; this.hush = 0; this.hud.show('play'); this.hud.banner(RUNGS[this.player.k], 'Eat glowing orbs and anything smaller than you'); }
+  onRung(k) { this.view.kick = 1; if (!(this.time < this.hush)) this.hud.banner(RUNGS[k], k >= TOP ? 'Only Gargantua is left. Go to the centre' : 'You are now ' + km(2 ** k) + ' in radius'); buzz('success'); if (k > this.best) { this.best = k; localStorage.setItem('ga3_best', k); } (this.log = this.log || []).push([k, +this.time.toFixed(1)]); }
   onPick(k) { this.hud.toast(k < 3 ? 'Growth ×' + GROW[k] + ' for 36 seconds' : 'Speed ' + FAST[k - 3] + '× for 36 seconds'); buzz('medium'); }
-  onEat(e) { if (e.r > this.player.r * 0.35) { this.hud.toast('You ate ' + e.name); buzz('medium'); } }
+  onEat(e) { if (e.still) { this.hush = this.time + 2.8; this.view.kick = 1; this.hud.banner('You swallowed Earth', 'All of it, oceans included'); buzz('success'); return; } if (e.r > this.player.r * 0.35) { this.hud.toast('You ate ' + e.name); buzz('medium'); } }
   onDeath(e) {
     if (this.god) return; this.state = 'dead'; const P = this.player, t = Math.round(this.time); this.lost = [e.name, P.k]; $('by').textContent = e.name + ' (' + RUNGS[Math.min(TOP, Math.floor(rungOf(e.r)))] + ') swallowed you'; $('final').textContent = 'You reached ' + RUNGS[P.best] + ' in ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); $('record').textContent = 'Best so far: ' + RUNGS[this.best]; buzz('error'); setTimeout(() => { if (this.state === 'dead') this.hud.show('dead'); }, 900);
   }
@@ -1164,7 +1217,7 @@ class Game {
 
   step(dt) {
     this.time += dt; this.input.step(dt); if (this.auto) this.pilot(dt); if (this.state !== 'dead' && this.state !== 'home') this.player.step(dt, this); this.cam.step(dt, this);
-    if (this.state !== 'home' && this.state !== 'intro') this.balls.step(dt, this); this.food.regrow(this.cam.pos, this.cam.f, dt); this.fx.step(dt);
+    if (this.state !== 'home' && this.state !== 'intro') this.balls.step(dt, this); this.food.regrow(this.cam.pos, this.cam.f, dt); this.fx.step(dt, this.player.b, s => this.player.land(s, this));
     let g = 0; if (this.state === 'play') for (const e of this.balls.awake) { const b = e.r / this.player.r; if (b > EAT && b < NOTICE) g = Math.max(g, 1 - (dist(e, this.player.c) - e.r - this.player.r) / (this.player.D * 1.4)); } this.danger = Math.max(0, g);
   }
   pilot(dt) {                                           // plays the game by itself, for measuring how long the climb takes
