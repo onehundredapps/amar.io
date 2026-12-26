@@ -11,7 +11,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #ladder{left:calc(20px + env(safe-area-inset-left));top:calc(134px + env(safe-area-inset-top));font-size:12.5px;color:#c4d0ee;text-shadow:0 1px 4px #000}#ladder div{display:flex;align-items:center;gap:9px;height:21px}#ladder i{width:7px;height:7px;border-radius:9px;border:1.5px solid #9fb0d8}#ladder .done i{background:#9fb0d8}#ladder .me{color:#fff;font-weight:700}#ladder .me i{background:#ffb02e;border-color:#ffb02e;box-shadow:0 0 0 4px #ffb02e33}
 #board{right:calc(70px + env(safe-area-inset-right));top:calc(18px + env(safe-area-inset-top));width:216px;font-size:13px;text-shadow:0 1px 4px #000c}#board div{display:flex;justify-content:space-between;gap:10px;height:20px;color:#c9d5f2}#board b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#board em{font-style:normal;color:#95a5cc;white-space:nowrap}#board .me,#board .me em{color:#ffc061}#board .up b{color:#ff9d8c}#board .dn b{color:#a9f5c0}
 #zoom{right:calc(14px + env(safe-area-inset-right));top:50%;height:min(330px,46vh);width:40px;transform:translateY(-50%);border-radius:20px;background:#0b1024a6;border:1px solid #ffffff2e;touch-action:none;cursor:pointer}#zoom button{position:absolute;left:0;width:38px;height:26px;border:0;background:none;color:#fff;font-size:19px;line-height:24px;padding:0;cursor:pointer}#zin{top:0}#zout{bottom:0}#zoom:before{content:"";position:absolute;left:18px;width:3px;top:28px;bottom:28px;border-radius:3px;background:#ffffff33}#knob{position:absolute;left:8px;width:23px;height:23px;margin-top:-11px;border-radius:50%;background:#ffb02e;box-shadow:0 1px 8px #0009;pointer-events:none}
-#power{left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:8px}#power div{position:relative;overflow:hidden;border-radius:9px;background:#0b1024b3;padding:7px 13px;font-weight:700;font-size:13px;white-space:nowrap}#power u{position:absolute;left:0;top:0;bottom:0;opacity:.45;background:#ffb21f}#power span{position:relative}#power .g0 u{background:#2fe05a}#power .g1 u{background:#ff5fc0}#power .g2 u{background:#3f8bff}
+#power{left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:8px}#power div{position:relative;overflow:hidden;border-radius:9px;background:#0b1024b3;padding:7px 13px;font-weight:700;font-size:13px;white-space:nowrap}#power u{position:absolute;left:0;top:0;bottom:0;opacity:.45;background:#ffb21f}#power span{position:relative}#power .safe u{background:#54c8ff}#power .g0 u{background:#2fe05a}#power .g1 u{background:#ff5fc0}#power .g2 u{background:#3f8bff}
 #banner{left:0;right:0;top:7%;text-align:center;text-shadow:0 2px 18px #000c}#banner b{display:block;font-size:clamp(28px,5vw,48px);font-weight:850;letter-spacing:-.02em;line-height:1.05}#banner span{display:block;margin-top:6px;font-size:15px;color:#dbe5ff}#banner.on{animation:ban 2.6s both}@keyframes ban{0%{opacity:0;transform:scale(.94)}9%{opacity:1;transform:none}76%{opacity:1}100%{opacity:0}}
 #toast{left:50%;bottom:15%;transform:translateX(-50%);padding:9px 17px;border-radius:10px;background:#0b1024c9;font-weight:600;white-space:nowrap}[data-state=play] #toast{opacity:0}[data-state=play] #toast.on{opacity:1}#stats{left:50%;bottom:52px;transform:translateX(-50%);font-size:12px;color:#bcd}
 .tip{border:1px solid #ffffff40;background:#0b1024a6;color:#fff;border-radius:50%;width:36px;height:36px;font:600 16px system-ui;cursor:pointer}#tip2{right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom))}
@@ -36,13 +36,13 @@ input{width:min(300px,80vw);height:50px;border-radius:12px;border:1px solid #fff
 <div class="card" id="home"><h1>GALAXY ARENA</h1><input id="name" maxlength="16" placeholder="Your name" autocomplete="off" spellcheck="false" aria-label="Your name"><button class="go" id="play">PLAY</button><button class="tip" id="tip" aria-label="How to play">i</button></div>
 <div class="card" id="dead"><h2 id="by"></h2><p id="final"></p><p id="record"></p><button class="go" id="again">PLAY AGAIN</button></div>
 <div class="card" id="won"><h2>The galaxy is yours</h2><p id="wt"></p><button class="go" id="on">KEEP GOING</button></div>
-<div id="help"><h3>How to play</h3><dl><div class="desk" style="display:contents"><dt class="desk">Arrow keys</dt><dd class="desk">Steer</dd><dt class="desk">Space</dt><dd class="desk">Hold to boost</dd><dt class="desk">W / S or wheel</dt><dd class="desk">Zoom in / out, up to the whole galaxy</dd><dt class="desk">Shift</dt><dd class="desk">Brake</dd><dt class="desk">C</dt><dd class="desk">Look back</dd><dt class="desk">V</dt><dd class="desk">Lock the view direction</dd></div><div class="touch"><dt>Drag</dt><dd>Steer</dd><dt>Pinch</dt><dd>Zoom, up to the whole galaxy</dd><dt>BOOST</dt><dd>Hold for a burst of speed</dd><dt>BRAKE</dt><dd>Stop</dd><dt>BACK</dt><dd>Look behind you</dd></div></dl><p>Eat orbs and anything smaller than you. A red outline means it can swallow you. The seven rivals on the leaderboard are out there with you: get too close to a bigger one and it charges, so keep your distance until you have outgrown it. Each time you double in size you become the next world up, from a space rock to the largest star known. The giants in the sky are real. Climb far enough and you will eat them.</p></div>
+<div id="help"><h3>How to play</h3><dl><div class="desk" style="display:contents"><dt class="desk">Arrow keys</dt><dd class="desk">Steer</dd><dt class="desk">Space</dt><dd class="desk">Hold to boost</dd><dt class="desk">W / S or wheel</dt><dd class="desk">Zoom in / out, up to the whole galaxy</dd><dt class="desk">Shift</dt><dd class="desk">Brake</dd><dt class="desk">C</dt><dd class="desk">Look back</dd><dt class="desk">V</dt><dd class="desk">Lock the view direction</dd></div><div class="touch"><dt>Drag</dt><dd>Steer</dd><dt>Pinch</dt><dd>Zoom, up to the whole galaxy</dd><dt>BOOST</dt><dd>Hold for a burst of speed</dd><dt>BRAKE</dt><dd>Stop</dd><dt>BACK</dt><dd>Look behind you</dd></div></dl><p>Eat orbs and anything smaller than you. A red outline means it can swallow you. The seven rivals on the leaderboard are out there with you: get too close to a bigger one and it warns you, then charges, so keep your distance until you have outgrown it. For the first 15 seconds nothing can swallow you. Each time you double in size you become the next world up, from a space rock to the largest star known. The giants in the sky are real. Climb far enough and you will eat them.</p></div>
 <div id="fail"><p></p></div>
 <script>
 (() => {
 'use strict';
 // ---- scale.js
-const { BALL_L, BALL_P, BITE, BOOST, BOOST_FILL, EARTH_R, EAT, FOOD, FRAME, GROWTH, HOLE_R, LEAN, NOTICE, ORB_L, ORB_S, RG, RUNGS, SPEED, TOP, boostTime, clamp, km, mix, orbBase, orbVolume, pull, rungOf, rungTime, smooth } = (() => {
+const { BALL_L, BALL_P, BITE, BOOST, BOOST_FILL, EARTH_R, EAT, FOOD, FRAME, GROWTH, HOLE_R, LEAN, NOTICE, ORB_L, ORB_S, RG, RUNGS, SAFE, SPEED, TOP, TRUCE, boostTime, clamp, km, mix, orbBase, orbVolume, pull, rungOf, rungTime, smooth } = (() => {
 // The ladder. Everything in the game hangs off one idea: size is measured in doublings.
 // Rung k covers radii from 2^k to 2^(k+1) kilometres, and each rung is named after a real body of that size.
 const RUNGS = [
@@ -61,11 +61,12 @@ const GROWTH = 11;                            // how much of everything you eat 
 const orbBase = j => FOOD * (30 / rungTime(j)) * 8 ** j;
 // Gravity: how far your pull on orbs reaches, in your own radii. A pebble has almost none; a supergiant pulls from over three radii out.
 const pull = kf => 1 + 0.42 * Math.sqrt(Math.max(0, kf));
-const orbVolume = j => 2.1 * orbBase(j) / pull(j) ** 1.8;   // a wider reach sweeps up more orbs, so each is worth less and the climb keeps its pace. The 2.1 makes up for the small balls that are no longer there to eat
+const orbVolume = j => 1.6 * orbBase(j) / pull(j) ** 1.8;   // a wider reach sweeps up more orbs, so each is worth less and the climb keeps its pace. The 1.6 makes up for the small balls that are no longer there to eat
 const EARTH_R = 6371;                         // the real one, km. You always start beside it
 
 const BOOST = 0.9, BOOST_FILL = 5;   // Space adds this much speed; seconds to refill
 const boostTime = kf => 2.5 + 0.25 * Math.max(0, kf);   // seconds a full tank lasts: 2.5 as a pebble, 5.5 at Earth size, 10 as the largest star
+const SAFE = 15, TRUCE = 35;                   // seconds after a start in which nothing can swallow you, and in which no rival charges or swallows you
 const EAT = 1.05;                             // you must be this much wider than something to swallow it
 const BITE = 1.7;                             // a swallowed ball is worth this much more than its size: eating others is the main way up
 const NOTICE = 14;                            // a ball this many times wider than you is too big to notice you
@@ -87,7 +88,7 @@ function km(r) {                              // "1,737 km", "24.6k km", "1.39M 
   if (r < 1e9) return (r / 1e6).toFixed(r < 1e7 ? 2 : r < 1e8 ? 1 : 0) + 'M km';
   return (r / 1e9).toFixed(2) + 'B km';
 }
-return { BALL_L, BALL_P, BITE, BOOST, BOOST_FILL, EARTH_R, EAT, FOOD, FRAME, GROWTH, HOLE_R, LEAN, NOTICE, ORB_L, ORB_S, RG, RUNGS, SPEED, TOP, boostTime, clamp, km, mix, orbBase, orbVolume, pull, rungOf, rungTime, smooth };
+return { BALL_L, BALL_P, BITE, BOOST, BOOST_FILL, EARTH_R, EAT, FOOD, FRAME, GROWTH, HOLE_R, LEAN, NOTICE, ORB_L, ORB_S, RG, RUNGS, SAFE, SPEED, TOP, TRUCE, boostTime, clamp, km, mix, orbBase, orbVolume, pull, rungOf, rungTime, smooth };
 })();
 // ---- noise.js
 const { H, U, galaxy, pcg3, pocket, rnd, wrap } = (() => {
@@ -343,7 +344,7 @@ function drift(o, h, j, tau) {                   // home -> where it is now (the
 
 const lone = seed => (Math.round(seed * 65536) & 7) === 0;                                          // one ball in eight can be seen from afar, so space is never empty; the rest show up as they come near
 const stature = e => (e.r0 ? e.j + Math.log2(e.rs / e.r0) : Math.log2(e.rs) - 0.5);                 // which rung a ball belongs to, without a jump when it wakes or grows
-const zone = (e, D) => e.r + D * 0.8;                                                               // personal space of a rival bigger than you, measured between the surfaces. Stay out and it leaves you alone
+const zone = (e, D) => e.r * 0.7 + D * 0.5;                                                               // personal space of a rival bigger than you, measured between the surfaces. Stay out and it leaves you alone
 
 const NAMES = 'nova_kid,Quasar,blob ross,Zephyr,orbitz,Mochi,big dipper,Pluto Rights,Comet Carl,Vega,dark matter,Luna,Hubble Bubble,Titan,astro cat,Moonpie,Cosmo,Starla,Gravity Greg,void,Io,pebble,Sol,Halo,Kepler,Nibbles,Event Horizon,Eclipse,Miso,Apollo,Crater Dave,Zenith,Neutrino,Biscuit,Lyra,Orion,snack pack,Tycho,Pulsar,roundboi,Astrid,Ganymede,Juno,rocket,Mercury Rising,Atlas,Echo,sputnik,Celeste,Warp,Nebula Nel,Dusty,Rigby,Umbra,Solstice,chonk,Andromeda,Ozzy,Parsec,Flux'.split(',');
 const T0 = V(), T1 = V(), T2 = V(), Q0 = Quat(), Q1 = Quat();
@@ -381,7 +382,7 @@ class Balls {
   spawn(p, r, o = {}) {
     const k = Math.floor(rungOf(r)), seed = o.seed === undefined ? Math.random() : o.seed;
     const e = Object.assign({ id: uid++, x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, lx: 0, ly: 0, lz: 0, r, rs: r, vol: r ** 3, k, seed, look: lookOf(k, seed), q: qaxis(Quat(), 0, 1, 0, seed * 6), dir: unit(V()), want: V(0, 0, -1), think: rnd(0.3), mood: 'roam',
-      skill: rnd(0.72, 0.95), hot: rnd(0.2, 1), dash: 0, tired: 0, morph: 1, name: this.names[7 + Math.floor(seed * (this.names.length - 7))], j: null, key: 0 }, o);
+      skill: rnd(0.72, 0.95), hot: rnd(0.2, 1), dash: 0, warnT: 0, tired: 0, morph: 1, name: this.names[7 + Math.floor(seed * (this.names.length - 7))], j: null, key: 0 }, o);
     cp(e.want, e.dir); this.awake.push(e); return e;
   }
   sleep(i, cam) {                                       // back to the lattice, but only once its home spot is out of sight
@@ -396,11 +397,11 @@ class Balls {
     this.phase = ((this.phase || 0) + 1) & 3;
     for (let i = A.length - 1; i >= 0; i--) {
       const e = A[i]; if (!e) continue; if (e.still) { if (dist(e, C) > D * 8) { E.e = null; A.splice(i, 1); } continue; }
-      if (e.dash > 0 && (e.dash -= dt) <= 0) { e.tired = 7; this.calm = 5; e.think = 0; } if (e.tired > 0) e.tired -= dt; e.morph = Math.min(1, e.morph + dt / 1.4);
+      if (e.warnT > 0) e.warnT -= dt; else if (e.dash > 0 && (e.dash -= dt) <= 0) { e.tired = 7; this.rest(G); e.think = 0; } if (e.tired > 0) e.tired -= dt; e.morph = Math.min(1, e.morph + dt / 1.4);
       if ((e.think -= dt) <= 0) { e.think = rnd(0.22, 0.42); this.plan(e, G); }
       const tr = 1 - Math.exp(-dt * 3.2);
       e.dir.x += (e.want.x - e.dir.x) * tr; e.dir.y += (e.want.y - e.dir.y) * tr; e.dir.z += (e.want.z - e.dir.z) * tr; if (len(e.dir) < 1e-3) unit(e.dir);
-      const l = len(e.dir), s = V0 * (e.mood === 'charge' ? 1.32 : e.mood === 'come' ? e.pace : clamp((e.r / P.r) ** -0.22, 0.45, 1.1) * e.skill * (e.mood === 'flee' ? 0.70 : e.mood === 'hunt' ? 1.0 : 0.62)) / Math.max(l, 0.35);
+      const l = len(e.dir), s = V0 * (e.mood === 'charge' ? (e.warnT > 0 ? 0.1 : 1.32) : e.mood === 'come' ? e.pace : clamp((e.r / P.r) ** -0.22, 0.45, 1.1) * e.skill * (e.mood === 'flee' ? 0.70 : e.mood === 'hunt' ? 1.0 : 0.62)) / Math.max(l, 0.35);
       e.vx = e.dir.x * s + e.lx; e.vy = e.dir.y * s + e.ly; e.vz = e.dir.z * s + e.lz;
       const dk = Math.exp(-dt * 2.4); e.lx *= dk; e.ly *= dk; e.lz *= dk;
       e.x += e.vx * dt; e.y += e.vy * dt; e.z += e.vz * dt; roll(e, dt);
@@ -414,6 +415,7 @@ class Balls {
     this.clash(G);
     if ((this.rg = (this.rg || 0) + dt) > 1) { this.rg = 0; for (const [j, m] of this.taken.m) for (const [key, c] of m) if (c.t !== undefined && this.t - c.t > 200) { const L = BALL_L * 2 ** j; if (!cam.sees(set(T0, (c.x + 0.5) * L, (c.y + 0.5) * L, (c.z + 0.5) * L), L)) this.taken.del(j, key); } }
   }
+  rest(G) { this.calm = clamp(16 - G.time * 0.12, 5, 13); }     // a pause before anybody charges again: long at first, shorter as the game goes on
   far(e, P) { return Math.max(P.D * 1.6, Math.min(P.D * 8, e.r * 130)) * (e.rival ? 0.85 : 1); }
 
   wake(dt, G) {                                         // lattice balls near you become real players
@@ -445,7 +447,7 @@ class Balls {
       v.k = Math.min(TOP + 0.8, v.k + q * dt); if (v.e) v.e.vol = 8 ** v.k;
     }
     if ((this.st = (this.st || 0) - dt) <= 0) { this.st = 3; if (R.filter(v => v.k > P.kf + 0.5).length < 2) { let c = null; for (const v of R) if (v.k <= P.kf + 0.5 && v.wait <= 0 && (!c || v.k > c.k)) c = v; if (c) { c.form = 2.3; c.ft = 9; } } }     // somebody makes a run for the top
-    if (G.time < 4 || (this.rt = (this.rt || 0) - dt) > 0) return; this.rt = 0.7;
+    if (G.time < 7 || (this.rt = (this.rt || 0) - dt) > 0) return; this.rt = 0.7;
     const here = R.filter(v => v.e), big = here.filter(v => v.k > P.kf + 0.4).length; if (here.length > 3) return; let c = R.filter(v => !v.e && v.wait <= 0 && v.k > P.kf - 1.5 && v.k < P.kf + 3.6); if (big < 2 && c.some(v => v.k > P.kf + 0.4)) c = c.filter(v => v.k > P.kf + 0.4); else if (big > 2) c = c.filter(v => v.k <= P.kf + 0.4); if (!c.length) return;
     const v = c[Math.floor(rnd(c.length))], r = 2 ** v.k; for (let n = 0; n < 14; n++) {         // it comes in from just outside the picture, ahead of you
       const a = rnd(6.28), t = G.cam.cone + Math.asin(Math.min(0.9, r / (P.D * 4.2))) + rnd(0.04, 0.16), F = G.cam.f, X = G.cam.rt, U = G.cam.u, s = Math.sin(t), w = Math.cos(t), d = P.D * rnd(4, 5); set(T1, G.cam.pos.x + (F.x * w + (X.x * Math.cos(a) + U.x * Math.sin(a)) * s) * d, G.cam.pos.y + (F.y * w + (X.y * Math.cos(a) + U.y * Math.sin(a)) * s) * d, G.cam.pos.z + (F.z * w + (X.z * Math.cos(a) + U.z * Math.sin(a)) * s) * d);
@@ -455,10 +457,10 @@ class Balls {
   }
   // a rival that is far off comes over and takes up a place ahead of you, in the picture, to one side and outside its own zone, then goes about its business
   approach(e, G) {
-    const P = G.player, c = G.cam, v = e.rival, D = P.D, tall = c.aspect < 0.8, side = e.r > P.r ? e.r + P.r + zone(e, D) * 1.1 : D, fw = Math.max(D * 3.4, side * 1.6), X = Math.cos(v.a) * (tall ? 0.16 : 0.3) + Math.sign(Math.cos(v.a)) * (tall ? 0 : 0.2), Y = tall ? -0.22 + 0.12 * Math.sin(v.a) : 0.14 * Math.sin(v.a);
+    const P = G.player, c = G.cam, v = e.rival, D = P.D, tall = c.aspect < 0.8, side = e.r > P.r ? e.r + P.r + zone(e, D) * 1.5 : D, X = Math.cos(v.a) * (tall ? 0.16 : 0.18) + Math.sign(Math.cos(v.a)) * (tall ? 0 : 0.3), Y = tall ? -0.22 + 0.12 * Math.sin(v.a) : -0.08 + 0.12 * Math.sin(v.a), off = Math.hypot(Math.sin(LEAN) - Y * Math.cos(LEAN), X), fw = Math.max(D * 3.4, side / off);     // off: how far this spot lies from your line of flight, per unit ahead
     qmul(Q0, c.steer, qaxis(Q1, 1, 0, 0, -LEAN)); rot(T1, Q0, X * fw, Y * fw, -fw); add(T1, P.c, 1); const d = dist(T1, e); if (d < D * 0.9) { e.stay = rnd(4, 8); return false; }
     set(e.want, P.v.x + (T1.x - e.x) * 0.6, P.v.y + (T1.y - e.y) * 0.6, P.v.z + (T1.z - e.z) * 0.6); e.pace = clamp(len(e.want) / (SPEED * D), 0.3, Math.max(1.6, P.pace * 1.35)); norm(e.want);
-    if (e.r > P.r) { const x = e.x - P.c.x, y = e.y - P.c.y, z = e.z - P.c.z, l = Math.sqrt(x * x + y * y + z * z), g = l - e.r - P.r, m = zone(e, D) * 1.25; if (g < m) { const w = 1.4 * (1 - g / m) / l; e.want.x += x * w; e.want.y += y * w; e.want.z += z * w; norm(e.want); } }     // never by running you over on the way
+    if (e.r > P.r) { const x = e.x - P.c.x, y = e.y - P.c.y, z = e.z - P.c.z, l = Math.sqrt(x * x + y * y + z * z), g = l - e.r - P.r, m = zone(e, D) * 1.7; if (g < m) { const w = 2.2 * (1 - g / m) / l; e.want.x += x * w; e.want.y += y * w; e.want.z += z * w; norm(e.want); } }     // never by running you over on the way
     e.mood = 'come'; return true;
   }
 
@@ -474,9 +476,9 @@ class Balls {
       else if (e.r > r * EAT && r > e.r * 0.16) { const reach = Math.min(e.r * (6 + 8 * e.hot), P.D * 2.6); if (gap < reach) { const s = (r / e.r) ** 1.5 / (gap / e.r + 1.5) * (hero ? 0.6 + 0.7 * e.hot : 1); if (s > bs) { bs = s; best = o; e.preyR = r; e.preyD = gap; } } }
     };
     const boss = e.rival && e.r > P.r * EAT;
-    if (boss && G.state === 'play' && G.time > G.shield && e.r < P.r * NOTICE) {                    // you are in its space: it goes for you, hard but not for long. Out of reach or out of breath, it gives up
-      const gap = dist(e, P.b) - e.r - P.r, z = zone(e, P.D); if (e.dash <= 0 && e.tired <= 0 && this.calm <= 0 && gap < z && !this.awake.some(o => o.dash > 0)) e.dash = 1.6 + 0.8 * z / P.D;
-      if (e.dash > 0) { if (gap > z * 1.5) { e.dash = 0; e.tired = 4; this.calm = 3; } else { const t = clamp(gap / (SPEED * P.D), 0, 1) * 0.5; e.mood = 'charge'; norm(set(e.want, P.b.x + P.v.x * t - e.x, P.b.y + P.v.y * t - e.y, P.b.z + P.v.z * t - e.z)); e.think = 0.12; return; } }
+    if (boss && G.state === 'play' && G.time > G.shield && e.r < P.r * NOTICE) {                    // you are in its space: it warns you for a second, then goes for you, hard but not for long. Back off, or outlast it, and it gives up
+      const gap = dist(e, P.b) - e.r - P.r, z = zone(e, P.D); if (e.dash <= 0 && e.tired <= 0 && this.calm <= 0 && G.time > TRUCE && gap < z && !this.awake.some(o => o.dash > 0)) { e.dash = 1.4 + 0.8 * z / P.D; e.warnT = 1.1; }
+      if (e.dash > 0) { if (gap > z * (e.warnT > 0 ? 1.15 : 1.6)) { e.dash = e.warnT = 0; e.tired = 4; this.rest(G); } else { const t = clamp(gap / (SPEED * P.D), 0, 1) * 0.5; e.mood = 'charge'; norm(set(e.want, P.b.x + P.v.x * t - e.x, P.b.y + P.v.y * t - e.y, P.b.z + P.v.z * t - e.z)); e.think = 0.12; return; } }
     }
     for (const o of this.awake) if (o !== e && !o.still && !(o.rival && e.rival && dist(o, e) > (o.r + e.r) * 1.5)) see(o, o.r, false);     // rivals keep to themselves unless they bump into each other
     if (!boss && G.state === 'play' && G.time > G.shield) see(P.b, P.r, true);
@@ -567,6 +569,7 @@ class Player {
     for (let i = A.length - 1; i >= 0; i--) {
       const e = A[i]; if (!e) continue; const d = dist(e, b); if (d > b.r + e.r) continue;
       if (b.r > e.r * EAT) { if (d < b.r + e.r * 0.8) { this.pending += GROWTH * e.vol * BITE; this.fb += GROWTH * e.vol * BITE / this.vol; this.eatenN++; G.fx.swallow(e, b); G.fx.gulp(e, b, e.r, e.look.a, 9); G.onEat(e); G.balls.kill(e); } }
+      else if (e.r > b.r * EAT && (G.time < G.shield || (e.rival && G.time < TRUCE))) push(b, e, b.r);     // still protected, or a rival during the truce: you bounce off
       else if (e.r > b.r * EAT && e.r < b.r * NOTICE && G.time > G.shield && d < e.r) { e.vol += b.vol; G.fx.gulp(b, e, b.r, this.look.a, 14); G.onDeath(e); return; }
     }
     if (!G.balls.holeEaten && this.r > HOLE_R * 1.05 && len(this.c) < this.r + HOLE_R * 0.3) { G.balls.holeEaten = true; this.pending += HOLE_R ** 3; G.onWin(); }
@@ -1175,7 +1178,7 @@ class Hud {
     const k = Math.floor(P.kf), f = P.kf - k; $('cls').textContent = RUNGS[k]; $('size').textContent = km(P.r) + ' wide'.replace('wide', 'radius'); $('fill').style.width = (f * 100).toFixed(1) + '%'; $('next').textContent = G.balls.holeEaten ? 'The galaxy is yours' : k >= TOP ? 'Next: swallow Gargantua' : 'Next: ' + RUNGS[k + 1];
     if (this.lk !== k) { this.lk = k; this.rows.forEach((r, i) => { r.className = i === k ? 'me' : i < k ? 'done' : ''; r.style.display = i >= k - 2 && i <= k + 5 ? '' : 'none'; r.style.opacity = i > k ? String(1 - (i - k) * 0.15) : i < k ? String(0.5 - (k - i) * 0.15) : '1'; r.lastChild.textContent = RUNGS[i]; }); }
     const all = G.balls.rivals.map(v => ({ n: v.name, k: v.k, v })).concat({ n: P.name || 'You', k: P.kf, me: 1 }).sort((a, b) => b.k - a.k); this.ranks(all); $('board').innerHTML = ''; all.forEach((a, i) => { const d = document.createElement('div'); d.className = a.me ? 'me' : 2 ** (a.k - P.kf) > EAT ? 'up' : 'dn'; const n = document.createElement('b'), s = document.createElement('em'); n.textContent = (i + 1) + '. ' + a.n; s.textContent = RUNGS[Math.min(TOP, Math.floor(a.k))]; d.append(n, s); $('board').append(d); });
-    const pw = []; if (P.grow) pw.push(['g' + P.grow.i, 'Growth ×' + GROW[P.grow.i], P.grow.t]); if (P.fast) pw.push(['s', 'Speed ' + FAST[P.fast.i] + '×', P.fast.t]); $('power').innerHTML = pw.map(p => '<div class="' + p[0] + '"><u style="width:' + (p[2] / 36 * 100).toFixed(0) + '%"></u><span>' + p[1] + ' · ' + Math.ceil(p[2]) + 's</span></div>').join('');
+    const pw = [], sf = G.shield - G.time; if (G.state === 'play' && sf > 0 && sf < 60) pw.push(['safe', 'Protected', sf, G.shield]); if (P.grow) pw.push(['g' + P.grow.i, 'Growth ×' + GROW[P.grow.i], P.grow.t]); if (P.fast) pw.push(['s', 'Speed ' + FAST[P.fast.i] + '×', P.fast.t]); $('power').innerHTML = pw.map(p => '<div class="' + p[0] + '"><u style="width:' + (p[2] / (p[3] || 36) * 100).toFixed(0) + '%"></u><span>' + p[1] + ' · ' + Math.ceil(p[2]) + 's</span></div>').join('');
     $('knob').style.top = 'calc(26px + (100% - 52px) * ' + this.zoomT().toFixed(4) + ')';
     $('stats').style.display = this.stats ? '' : 'none'; if (this.stats) { const R = G.view; $('stats').textContent = Math.round(1000 / (R.ms || 16)) + ' fps · ' + Math.round(R.scale * 100) + '% res · ' + R.list.length + ' balls · ' + G.balls.awake.length + ' awake · ' + (G.cpu || 0).toFixed(1) + ' ms cpu'; }
   }
@@ -1209,7 +1212,7 @@ class Hud {
         const y = rv ? ly : p.y + (g ? Math.min(s.px * 0.98, h) + 15 : 0); if (p.z > c.dist && Math.hypot(lx - w / 2, y - h / 2) < me) continue; if (used.some(q => Math.abs(q[0] - lx) < 80 && Math.abs(q[1] - y) < 28)) continue; used.push([lx, y]);
         if (s.e && s.e.rival) {                                                                      // a rival: place on the leaderboard, name, and how it compares with you
           const up = big > EAT, dn = big < 1 / EAT, on = s.e.mood === 'charge', yy = ly, xx = lx; x.globalAlpha = a0 * smooth(0, 1.2, s.e.age = (s.e.age || 0) + this.dt); x.lineWidth = 3.5; x.strokeStyle = 'rgba(4,6,16,.8)'; x.font = '800 15px system-ui, sans-serif'; const t = '#' + (s.e.rival.place || 1) + ' ' + s.e.name; x.strokeText(t, xx, yy); x.fillStyle = up ? '#ff8f7d' : dn ? '#a9f5c0' : '#fff'; x.fillText(t, xx, yy);
-          const u = on ? 'coming for you' : up ? times(big) + ' your size' : dn ? 'you can eat it' : 'your size'; x.font = (on ? '700' : '500') + ' 12px system-ui, sans-serif'; x.strokeText(u, xx, yy + 16); x.fillText(u, xx, yy + 16);
+          const u = on ? s.e.warnT > 0 ? 'too close, back off' : 'coming for you' : up ? times(big) + ' your size' : dn ? 'you can eat it' : 'your size'; x.font = (on ? '700' : '500') + ' 12px system-ui, sans-serif'; x.strokeText(u, xx, yy + 16); x.fillText(u, xx, yy + 16);
         }
         else if (g) { x.globalAlpha = a0 * 0.8 * smooth(20, 34, s.px); x.fillStyle = '#e3ebff'; x.strokeStyle = 'rgba(4,6,16,.7)'; x.lineWidth = 3; x.font = '600 12.5px system-ui, sans-serif'; x.strokeText(nm, p.x, y); x.fillText(nm, p.x, y); x.globalAlpha *= 0.85; x.font = '500 11.5px system-ui, sans-serif'; x.strokeText(times(big) + ' your size', p.x, y + 14); x.fillText(times(big) + ' your size', p.x, y + 14); }
         else { const fs = clamp(s.px * 0.30, 11, 20), danger = big > EAT, food = big < 1 / EAT; x.globalAlpha = a0 * smooth(13, 20, s.px) * 0.95; x.font = '700 ' + fs + 'px system-ui, sans-serif'; x.lineWidth = 3; x.strokeStyle = 'rgba(4,6,16,.75)'; const yy = p.y + s.px + fs * 0.9; x.strokeText(s.e.name, p.x, yy); x.fillStyle = danger ? '#ff9d8c' : food ? '#a9f5c0' : '#fff'; x.fillText(s.e.name, p.x, yy); }
@@ -1240,11 +1243,11 @@ const { BUILD } = (() => {
 
 
 
-const BUILD = '202612261356';
+const BUILD = '202612261410';
 const q = new URLSearchParams(location.search), $ = id => document.getElementById(id), buzz = s => { try { window.webkit.messageHandlers.haptic.postMessage(s); } catch (e) { } };
 class Game {
   constructor() {
-    this.state = 'home'; this.time = 0; this.shield = 6; this.danger = 0; this.fade = 0; this.dim = 1; this.food = new Food(); this.fx = new Fx(); this.balls = new Balls(this.food); this.player = new Player(); this.cam = new Camera(); this.cam.G = this; this.view = new Renderer($('gl')); this.input = new Input($('gl'), this); this.hud = new Hud(this); this.best = +(localStorage.getItem('ga3_best') || 0);
+    this.state = 'home'; this.time = 0; this.shield = SAFE; this.danger = 0; this.fade = 0; this.dim = 1; this.food = new Food(); this.fx = new Fx(); this.balls = new Balls(this.food); this.player = new Player(); this.cam = new Camera(); this.cam.G = this; this.view = new Renderer($('gl')); this.input = new Input($('gl'), this); this.hud = new Hud(this); this.best = +(localStorage.getItem('ga3_best') || 0);
     const n = $('name'); n.value = localStorage.getItem('ga3_name') || localStorage.getItem('orb_name') || ''; if (q.has('scale')) { this.view.scale = +q.get('scale'); this.fixed = true; }
     this.fit(); addEventListener('resize', () => this.fit()); $('play').onclick = () => this.play(); $('again').onclick = () => this.play(); $('on').onclick = () => { $('won').classList.remove('on'); }; for (const b of ['tip', 'tip2']) $(b).onclick = () => this.hud.help(); $('help').onclick = () => this.hud.help(false);
     const hold = (id, f) => { const e = $(id), set = v => ev => { ev.preventDefault(); this.input.touch = true; e.classList.toggle('on', v); f(v); }; e.addEventListener('touchstart', set(true), { passive: false }); e.addEventListener('touchend', set(false)); e.addEventListener('touchcancel', set(false)); }; hold('bBrake', v => { this.input.bBrake = v; }); hold('bBack', v => { this.input.bBack = v; }); hold('bBoost', v => { this.input.bBoost = v; });
