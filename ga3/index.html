@@ -35,13 +35,13 @@ input{width:min(300px,80vw);height:50px;border-radius:12px;border:1px solid #fff
 <div class="ui p" id="boost"><u></u><span>SPACE · BOOST</span></div><button class="ui pad" id="bBoost">BOOST</button><button class="ui pad" id="bBrake">BRAKE</button><button class="ui pad" id="bBack">BACK</button>
 <div class="card" id="home"><h1>GALAXY ARENA</h1><input id="name" maxlength="16" placeholder="Your name" autocomplete="off" spellcheck="false" aria-label="Your name"><button class="go" id="play">PLAY</button><button class="tip" id="tip" aria-label="How to play">i</button></div>
 <div class="card" id="dead"><h2 id="by"></h2><p id="final"></p><p id="record"></p><button class="go" id="again">PLAY AGAIN</button></div>
-<div id="help"><h3>How to play</h3><dl><div class="desk" style="display:contents"><dt class="desk">Arrow keys</dt><dd class="desk">Steer</dd><dt class="desk">Space</dt><dd class="desk">Hold to boost</dd><dt class="desk">W / S or wheel</dt><dd class="desk">Zoom in / out, up to the whole galaxy</dd><dt class="desk">Shift</dt><dd class="desk">Brake</dd><dt class="desk">C</dt><dd class="desk">Look back</dd><dt class="desk">V</dt><dd class="desk">Lock the view direction</dd></div><div class="touch"><dt>Drag</dt><dd>Steer</dd><dt>Pinch</dt><dd>Zoom, up to the whole galaxy</dd><dt>BOOST</dt><dd>Hold for a burst of speed</dd><dt>BRAKE</dt><dd>Stop</dd><dt>BACK</dt><dd>Look behind you</dd></div></dl><p>Eat orbs and anything smaller than you. The food is in the glowing green clouds: flying straight on through empty space gets you almost nothing, so pick a cloud, clear it, and move on when you have outgrown it. A red outline means it can swallow you. The seven rivals on the leaderboard are out there with you: get too close to a bigger one and it warns you, then charges, so keep your distance until you have outgrown it. For the first 15 seconds nothing can swallow you. Each time you double in size you become the next thing up: rocks, planets, stars, black holes, galaxies, the whole universe, and then on into the next one. It never ends. A named landmark is always ahead of you: head for it, grow, and eat it.</p></div>
+<div id="help"><h3>How to play</h3><dl><div class="desk" style="display:contents"><dt class="desk">Arrow keys</dt><dd class="desk">Steer</dd><dt class="desk">Space</dt><dd class="desk">Hold to boost</dd><dt class="desk">W / S or wheel</dt><dd class="desk">Zoom in / out, up to the whole galaxy</dd><dt class="desk">Shift</dt><dd class="desk">Brake</dd><dt class="desk">C</dt><dd class="desk">Look back</dd><dt class="desk">V</dt><dd class="desk">Lock the view direction</dd></div><div class="touch"><dt>Drag</dt><dd>Steer</dd><dt>Pinch</dt><dd>Zoom, up to the whole galaxy</dd><dt>BOOST</dt><dd>Hold for a burst of speed</dd><dt>BRAKE</dt><dd>Stop</dd><dt>BACK</dt><dd>Look behind you</dd></div></dl><p>Eat orbs and anything smaller than you. The food is in the glowing green clouds: flying straight on through empty space gets you almost nothing, so pick a cloud, clear it, and move on when you have outgrown it. Near things are bright and clear, far ones fade into the haze. The ring ahead lies on whatever you are flying at, as big as you would be over there, and turns green for food and red for something that eats you. A red outline means it can swallow you. The seven rivals on the leaderboard are out there with you: get too close to a bigger one and it warns you, then charges, so keep your distance until you have outgrown it. For the first 15 seconds nothing can swallow you. Each time you double in size you become the next thing up: rocks, planets, stars, black holes, galaxies, the whole universe, and then on into the next one. It never ends. A named landmark is always ahead of you: head for it, grow, and eat it.</p></div>
 <div id="fail"><p></p></div>
 <script>
 (() => {
 'use strict';
 // ---- scale.js
-const { ABOVE, BALL_L, BALL_P, BOOST, BOOST_FILL, EARTH_R, EAT, EPO, FRAME, GIANTS, HOLE_R, LEAN, NOTICE, ORB_L, ORB_S, RG, RUNGS, SAFE, SPEED, STOMACH, TRUCE, TURN, boostTime, clamp, cosmos, count, km, meal, mix, nameOf, need, orbBase, pull, rungOf, sizeText, smooth, spiral, title, tru, worth } = (() => {
+const { ABOVE, BALL_L, BALL_P, BOOST, BOOST_FILL, EARTH_R, EAT, EPO, FOG, FOLLOW, FRAME, GIANTS, HOLE_R, LEAN, NIMBLE, NOTICE, ORB_L, ORB_S, PAN, RG, RUNGS, SAFE, SPEED, STOMACH, TRUCE, TURN, WARN, boostTime, clamp, cosmos, count, fog, km, meal, mix, nameOf, need, orbBase, pull, rungOf, sizeText, smooth, spiral, title, tru, worth } = (() => {
 // The ladder. Everything in the game hangs off one idea: size is measured in doublings, and the ladder never ends.
 // Rung k covers radii from 2^k to 2^(k+1), and each rung is named after a real thing. After the last one, the universe,
 // comes the first one again: your universe was a grain of dust in a bigger one.
@@ -81,11 +81,19 @@ const EARTH_R = 6371;                         // the real one, km. You always st
 const BOOST = 0.9, BOOST_FILL = 5;   // Space adds this much speed; seconds to refill
 const boostTime = kf => 2.5 + 0.25 * deep(kf);   // seconds a full tank lasts: 2.5 as a pebble, 5.5 at Earth size, 12.5 as a galaxy
 const SAFE = 15, TRUCE = 35;                   // seconds after a start in which nothing can swallow you, and in which no rival charges or swallows you
+const WARN = 2.1;                             // seconds a rival glares at you before it charges: time enough to turn round, and it goes with how slowly the view turns
 const EAT = 1.05;                             // you must be this much wider than something to swallow it
 const NOTICE = 14;                            // a ball this many times wider than you is too big to notice you
 const ORB_L = 4, ORB_S = 0.16;                // orb spacing and radius, in units of their rung
+// How distance looks. Space here has a thin blue haze: what is as near as you are is clear, and everything beyond gets paler, bluer and
+// flatter the further it is, by the same rule for every single thing. w is the distance in camera distances.
+const FOG = [0.80, 0.25, 2.4];                 // the most there ever is, where it starts and how quickly it thickens, in doublings
+const fog = w => FOG[0] * (1 - Math.exp(-Math.max(0, Math.log2(Math.max(w, 1e-3)) - FOG[1]) / FOG[2]));
 const LEAN = 0.40;                             // the camera looks down past the ball by this much, so the ball is dead centre and the way ahead stays clear above it
 const BALL_L = 34, BALL_P = 0.34;              // ball spacing (units of their rung) and how many cells hold one
+// Turning. Your ball answers the keys at once, the view swings after it gently: PAN is the fastest it ever goes, left-right and up-down, in
+// radians a second (about 36 and 30 degrees). NIMBLE is how quickly the ball itself starts to turn, FOLLOW how soon the view comes round behind it
+const PAN = [0.63, 0.52], NIMBLE = 1.05, FOLLOW = 2.9;
 const FRAME = 14;                             // camera distance, in units of your radius
 const SPEED = 0.45;                           // cruising speed: camera distances per second, the same at every size
 const GIANTS = 30;                            // how many enormous balls hang in the sky around you, in every direction
@@ -105,7 +113,7 @@ function sizeText(kf) {                       // how big you really are
   const t = kf + TURN * EPO.n, i = Math.floor(t), f = t - i; if (i >= TURN) return count(2 ** (t - Math.floor(t / TURN) * TURN + 0.5)) + ' universes wide';
   if (i < 31) return km(2 ** t) + ' radius'; const r = REAL[i - 31] ** (1 - f) * REAL[i - 30] ** f; return r < 1e12 ? km(r) + ' radius' : r < LY * 0.5 ? (r / 1e12).toFixed(1) + ' trillion km radius' : count(r / LY) + ' light years radius';
 }
-return { ABOVE, BALL_L, BALL_P, BOOST, BOOST_FILL, EARTH_R, EAT, EPO, FRAME, GIANTS, HOLE_R, LEAN, NOTICE, ORB_L, ORB_S, RG, RUNGS, SAFE, SPEED, STOMACH, TRUCE, TURN, boostTime, clamp, cosmos, count, km, meal, mix, nameOf, need, orbBase, pull, rungOf, sizeText, smooth, spiral, title, tru, worth };
+return { ABOVE, BALL_L, BALL_P, BOOST, BOOST_FILL, EARTH_R, EAT, EPO, FOG, FOLLOW, FRAME, GIANTS, HOLE_R, LEAN, NIMBLE, NOTICE, ORB_L, ORB_S, PAN, RG, RUNGS, SAFE, SPEED, STOMACH, TRUCE, TURN, WARN, boostTime, clamp, cosmos, count, fog, km, meal, mix, nameOf, need, orbBase, pull, rungOf, sizeText, smooth, spiral, title, tru, worth };
 })();
 // ---- noise.js
 const { CLOUDS, H, K, U, cloudAt, galaxy, ground, pcg3, rnd, wrap } = (() => {
@@ -589,7 +597,7 @@ class Balls {
     };
     const boss = e.rival && e.r > P.r * EAT;
     if (boss && G.state === 'play' && G.time > G.shield && e.r < P.r * NOTICE) {                    // you are in its space: it warns you for a second, then goes for you, hard but not for long. Back off, or outlast it, and it gives up
-      const gap = dist(e, P.b) - e.r - P.r, z = zone(e, P.D); if (e.dash <= 0 && e.tired <= 0 && this.calm <= 0 && G.time > TRUCE && gap < z && !this.awake.some(o => o.dash > 0)) { e.dash = 1.4 + 0.8 * z / P.D; e.warnT = 1.1; }
+      const gap = dist(e, P.b) - e.r - P.r, z = zone(e, P.D); if (e.dash <= 0 && e.tired <= 0 && this.calm <= 0 && G.time > TRUCE && gap < z && !this.awake.some(o => o.dash > 0)) { e.dash = 1.4 + 0.8 * z / P.D; e.warnT = WARN; }
       if (e.dash > 0) { if (gap > z * (e.warnT > 0 ? 1.15 : 1.6)) { e.dash = e.warnT = 0; e.tired = 4; this.rest(G); } else { const t = clamp(gap / (SPEED * P.D), 0, 1) * 0.5; e.mood = 'charge'; norm(set(e.want, P.b.x + P.v.x * t - e.x, P.b.y + P.v.y * t - e.y, P.b.z + P.v.z * t - e.z)); e.think = 0.12; return; } }
     }
     for (const o of this.awake) if (o !== e && !o.still && !(o.rival && e.rival && dist(o, e) > (o.r + e.r) * 1.5)) see(o, o.r, false);     // rivals keep to themselves unless they bump into each other
@@ -705,6 +713,8 @@ precision highp float; precision highp int; precision highp sampler3D;
 const DEPTH = `
 const float ZN = 1e-3, ZR = 1.0/46.0;                 // logarithmic depth: 46 doublings, from a pebble at the lens to beyond the galaxy
 float zlog(float w) { return clamp(log2(max(w, ZN) / ZN) * ZR, 0.0, 1.0); }
+float fog(float w) { return ${FOG[0].toFixed(3)} * (1.0 - exp(-max(0.0, log2(max(w, ZN)) - ${FOG[1].toFixed(3)}) / ${FOG[2].toFixed(3)})); }     // see scale.js
+vec3 veil(vec3 c, float w) { return c * mix(1.0, 0.40, smoothstep(2.5, 10.0, log2(max(w, 1.0)))); }     // colour of the haze: blue at first, then darker, until the very far is only a shape against the night
 `;
 const HASH = `
 uvec3 pcg3(uvec3 v) { v = v * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
@@ -763,12 +773,12 @@ void main() {
   float w = -v.z, ripe = 1.0 - smoothstep(0.25, 0.95, uJk), near = smoothstep(uNear * 0.3, uNear, w), r = 0.04 * uL * mix(0.25, 1.0, near), px = r / w * uPx;  // 0.04 = orb radius / spacing; orbs shrink away before the lens
   float t = float(h.z & 65535u) * I16; float q = t / uPick; vKind = q >= 1.0 || ripe <= 0.02 ? -1 : q < 0.34 ? 0 : q < 0.47 ? 1 : q < 0.53 ? 2 : q < 0.80 ? 3 : q < 0.94 ? 4 : 5;
   float meal = smoothstep(-1.5, -0.8, uJk) * (1.0 - smoothstep(0.3, 1.2, uJk)), hue = float(h.y & 65535u) * I16; vC = mix(PAL[int(min(7.0, hue * 8.0))], vec3(0.62, 1.0, 0.72), 0.55 * rich * meal);
-  float lum = 0.5 + 2.2 * pow(fract(hue * 113.7), 4.0), edge = 1.0 - smoothstep(0.55, 1.0, dc / uReach), deep = clamp(log2(max(w, 1.0)) / 5.0, 0.0, 1.0);
-  bool pick = vKind >= 0; float disc = pick ? min(px, 4.6) : 0.0, star = pick ? 1.0 - smoothstep(1.2, 2.8, disc) : 1.0, sp = pick ? 1.2 : mix(0.8, 1.35, smoothstep(0.6, 7.0, px * near)) * (1.0 + 0.3 * rich * meal);   // orbs are pixels of light; only power-ups have a body
+  float lum = 0.5 + 2.2 * pow(fract(hue * 113.7), 4.0), edge = 1.0 - smoothstep(0.55, 1.0, dc / uReach), deep = fog(w), close = smoothstep(1.0, 14.0, px) * near; vC = mix(vC, vec3(0.30, 0.46, 0.95), deep * 0.65);
+  bool pick = vKind >= 0; float disc = pick ? min(px, 4.6) : 0.0, star = pick ? 1.0 - smoothstep(1.2, 2.8, disc) : 1.0, sp = pick ? 1.2 : mix(0.72, 1.65, close) * (1.0 + 0.3 * rich * meal);   // orbs are pixels of light; only power-ups have a body
   float flux = clamp(pow(px * 0.8, 0.6), 0.10, 1.0) * mix(0.62, mix(0.9, 1.7, rich), meal);
   float I = mix(1.0, lum * flux * (0.9 + 0.1 * sin(uTime * (1.0 + hue * 3.0) + hue * 90.0)), star);
   float k = 1.75, R = max(disc * k * 1.9, sp * 2.4 * star);
-  vK = vec4(star, I * edge * near * uW * mix(1.0, 0.42, deep), R / max(disc * k, 1e-5), pick ? R : R / sp); gl_PointSize = min(R * 2.0 * uDpr, 500.0);
+  vK = vec4(star, I * edge * near * uW * mix(0.85 + 0.55 * close, 0.26, deep), R / max(disc * k, 1e-5), pick ? R : R / sp); gl_PointSize = min(R * 2.0 * uDpr, 500.0);
 }`;
 // The glow of a feeding ground: how much of the cloud lies along your line of sight, with folds in it like a real nebula
 const mistVS = HEAD + DEPTH + `
@@ -803,7 +813,7 @@ void main() {
   o = vec4((base * disc + hc * halo + mix(vC, vec3(0.72, 0.84, 1.0), 0.40) * psf * 1.1) * vK.y, disc * vK.y);
 }`;
 const dotVS = HEAD + LATTICE + `
-uniform float uPeak, uCap, uLens, uSoft, uMode, uGap; uniform vec3 uCol, uSun, uMe; flat out vec4 vC; flat out vec3 vS; flat out float vR;
+uniform float uPeak, uCap, uLens, uSoft, uMode, uGap; uniform vec3 uCol, uSun, uMe, uHaze; flat out vec4 vC; flat out vec3 vS; flat out float vR;
 ${AXIS}
 void main() {
   int i = gl_VertexID; ivec3 o = ivec3(i % uN, (i / uN) % uN, i / (uN * uN)); uvec3 c = uBase + uvec3(o), h = pcg3(c + uvec3(uSalt, 0u, 0u));
@@ -816,8 +826,8 @@ void main() {
   if (uGap > 0.5 && length(uGo + (vec3(o) + 0.5 + (vec3(h >> 16u) * I16 - 0.5) * 0.6) * uGl) < 1.25 + 1.3 * exp2(u) * ${ (1 / BALL_L).toFixed(7) } * uGl) return;
   vec3 v = uView * (rel * uL); if (!place(v)) return;
   float px = exp2(u) * ${ (1 / BALL_L).toFixed(7) } * uL / length(v) * uPx; if (px > uCap * 1.15) return;       // bigger than this and it is drawn as a real ball; the odd number is 1 / BALL_L
-  float far = clamp(log2(max(length(v), 1.0)) / 5.0, 0.0, 1.0), R0 = px * mix(1.0, smoothstep(0.08, 0.95, length(v)), uLens) * (1.0 - smoothstep(0.58, 1.0, dc / uReach)) * ((h.z & 7u) != 0u ? mix(1.0 - smoothstep(2.6, 4.0, min(dc, length(rel - uMe))), 1.0, uSoft) : 1.0) * uW, R = max(R0, 0.9), I = min(1.0, R0 * R0 * 0.9);
-  vC = vec4(mix(uCol * (0.8 + 0.4 * fract(seed * 37.3)), vec3(0.050, 0.066, 0.150), 0.10 + 0.55 * far), I); vS = uSun; vR = R; gl_PointSize = (R * 2.0 + 2.0) * uDpr;
+  float far = fog(length(v)), R0 = px * mix(1.0, smoothstep(0.08, 0.95, length(v)), uLens) * (1.0 - smoothstep(0.58, 1.0, dc / uReach)) * ((h.z & 7u) != 0u ? mix(1.0 - smoothstep(2.6, 4.0, min(dc, length(rel - uMe))), 1.0, uSoft) : 1.0) * uW, R = max(R0, 0.9), I = min(1.0, R0 * R0 * 0.9);
+  vC = vec4(mix(uCol * (0.8 + 0.4 * fract(seed * 37.3)), veil(uHaze, length(v)), far), I); vS = uSun; vR = R; gl_PointSize = (R * 2.0 + 2.0) * uDpr;
   if (uMode > 4.5) { float q = (seed * 6.28 + uTau * 0.12) * 0.5; vec4 r = vec4(vec3(0.2, 0.96, 0.2) * sin(q), cos(q)); vec3 n = axis(seed), t = 2.0 * cross(r.xyz, n); vS = uView * (n + r.w * t + cross(r.xyz, t)); }     // for these the third vector is the axis of the disc
 }`;
 const dotFS = HEAD + `
@@ -849,7 +859,7 @@ vec3 qrot(vec4 q, vec3 v) { vec3 t = 2.0 * cross(q.xyz, v); return v + q.w * t +
 `;
 const ballVS = HEAD + DEPTH + INST;
 const ballFS = HEAD + DEPTH + NOISE + QROT + `
-flat in vec4 a0, a1, a2, a3, a4, a5, a6; in vec3 vP; uniform mat3 uView; uniform vec3 uSun, uHaze; uniform float uTime, uPx, uDpr; uniform sampler2D uLand; out vec4 o;
+flat in vec4 a0, a1, a2, a3, a4, a5, a6; in vec3 vP; uniform mat3 uView; uniform vec3 uSun, uHaze; uniform vec4 uYou; uniform float uTime, uPx, uDpr; uniform sampler2D uLand; out vec4 o;
 
 void crater(vec3 p, float s, float amt, float seed, inout vec3 g, inout float al) {     // one size of crater: floor, rim, slope
   vec3 q = p * s + seed * 19.0, b = floor(q - 0.5);
@@ -891,33 +901,36 @@ void main() {
     float heat = 0.46 + 0.48 * mu + (gr - 0.47) * 0.75 * (0.5 + rough * 0.5) + (f.x - 0.47) * 0.9 * rough + (big - 0.44) * 0.8 * rough;
     float spot = smoothstep(0.66, 0.74, f.x + 0.10 * (gr - 0.5)); heat -= spot * 0.42;
     col = mix(B * 0.75, A, smoothstep(0.12, 0.72, heat)); col = mix(col, C, smoothstep(0.88, 1.5, heat)); col *= (0.42 + 0.66 * heat);
-    col += a6.rgb * pow(1.0 - dotv, 3.0) * 0.55;
+    col += a6.rgb * pow(1.0 - dotv, 3.0) * 0.55; col /= 1.0 + 0.55 * max(dot(col, vec3(0.3, 0.55, 0.15)) - 0.55, 0.0);     // a white star keeps its face
   }
   if (mode < 3) {
     vec3 gw = uView * qrot(a2, g - n * dot(g, n)), Nb = normalize(N - gw); float ld = dot(N, L), l = clamp(dot(Nb, L), 0.0, 1.0) * smoothstep(-0.12, 0.10, ld), fr = pow(1.0 - dotv, 3.2);
     float sh = 1.0; if (a6.w > 0.5) { vec3 rn = uView * qrot(a2, vec3(0, 1, 0)); float dn = dot(L, rn), tr = -dot(N, rn) / (abs(dn) < 1e-3 ? 1e-3 : dn); if (tr > 0.0) { float rr = length(N + L * tr); sh = 1.0 - 0.55 * smoothstep(1.3, 1.4, rr) * smoothstep(2.3, 2.2, rr); } }
-    vec3 sky = mix(vec3(0.16, 0.19, 0.30), a6.rgb * 0.30, 0.5); col = col * (vec3(1.32, 1.24, 1.12) * l * sh + sky * (0.55 + 0.45 * N.y) + 0.06) + em * smoothstep(0.0, 0.2, ld);
+    float occ = 0.0; { vec3 w = uYou.xyz - u * t; float R = uYou.w, D = length(w), s = dot(w, L), q = sqrt(max(D * D - s * s, 0.0)), pen = R * 0.3 + max(s, 0.0) * 0.10;     // your own shadow on it, and the dark patch where you are about to touch
+      if (R > 0.0 && length(uYou.xyz - c * d) > R * 0.5) { sh *= 1.0 - 0.75 * smoothstep(R + pen, max(R - pen, 0.0), q) * smoothstep(-R * 0.5, R * 0.5, s) * exp(-max(s, 0.0) * 0.35); occ = clamp(1.5 * max(dot(N, w) / D, 0.0) * R * R / (D * D), 0.0, 0.75); } }
+    vec3 sky = mix(vec3(0.16, 0.19, 0.30), a6.rgb * 0.30, 0.5); col = col * (vec3(1.32, 1.24, 1.12) * l * sh + (sky * (0.55 + 0.45 * N.y) + 0.06) * (1.0 - occ)) * (1.0 - 0.5 * occ) + em * smoothstep(0.0, 0.2, ld);
     col += a6.rgb * fr * (0.20 + 0.75 * smoothstep(-0.35, 0.6, ld)) * (mode == 0 ? 0.26 : 0.95);
   }
-  col = mix(col, uHaze, a5.w);
+  { float f = fog(t) * a5.w; if (mode == 3) col = col * (1.0 - f) * (1.0 - 0.55 * f) + veil(uHaze, t) * f * 0.35; else { col = mix(vec3(dot(col, vec3(0.3, 0.55, 0.15))), col, 1.0 - 0.4 * f); col = mix(col, veil(uHaze, t), f); } }
   o = vec4(min(col, vec3(12.0)), 1.0) * cov * (a4.w > 1.5 ? 1.0 : a4.w);
 }`;
 const auraFS = HEAD + DEPTH + NOISE + QROT + `
 flat in vec4 a0, a1, a2, a3, a4, a5, a6; in vec3 vP; uniform mat3 uView; uniform vec3 uSun, uHaze; uniform float uTime, uPx, uDpr; out vec4 o;
 void main() {                                           // everything around a ball: air, corona, rings
-  vec3 u = normalize(vP), c = a0.xyz; float d = a0.w, r = a1.x, cs = dot(u, c); vec3 cr = cross(u, c); float b = d * length(cr) / r; int mode = int(a1.z + 0.5); vec4 acc = vec4(0); float z = d;
+  vec3 u = normalize(vP), c = a0.xyz; float d = a0.w, r = a1.x, cs = dot(u, c); vec3 cr = cross(u, c); float b = d * length(cr) / r; int mode = int(a1.z + 0.5); vec4 acc = vec4(0); float z = d, hz = fog(d - r * 0.9) * a5.w;
   if (cs > 0.0 && b > 0.97) {
     z = max(d * cs - r, d * 0.02); float x = max(b - 1.0, 0.0); vec3 nr = normalize(u * d * cs - c * d), hc = a6.rgb;
     if (mode == 3) { vec3 q = unrot(a2, transpose(uView) * nr); float ray = fbm(q * 3.0 + vec3(0, uTime * 0.05, a1.w * 9.0), 3), e = exp(-x * 5.5) * 0.85 + exp(-x * (2.2 + 2.0 * ray)) * 0.42 * (0.4 + 1.3 * ray); acc = vec4(hc * e * smoothstep(1.3, 0.55, x), 0.0); }
     else { float day = 0.25 + 0.75 * smoothstep(-0.4, 0.6, dot(nr, uSun)); acc = vec4(hc * exp(-x * (mode == 0 ? 26.0 : 15.0)) * smoothstep(0.34, 0.12, x) * day * (mode == 0 ? 0.15 : 0.75), 0.0); }
-    acc *= (mode == 3 ? 1.0 - a5.w * 0.7 : (1.0 - a5.w) * (1.0 - a5.w) * 0.8) * smoothstep(0.97, 1.0, b);
+    acc *= (mode == 3 ? (1.0 - hz) * (1.0 - 0.55 * hz) : (1.0 - hz) * (1.0 - hz) * 0.8) * smoothstep(0.97, 1.0, b);
+    if (mode != 3) acc.a = 0.62 * smoothstep(5.0, 16.0, r / d * uPx) * (1.0 - hz) * (1.0 - hz) * exp(-x * 7.5) * smoothstep(0.34, 0.16, x) * smoothstep(0.97, 1.0, b);     // what is near stands out dark against what is behind it
   }
   if (a6.w > 0.5) {
     vec3 rn = uView * qrot(a2, vec3(0, 1, 0)); float dn = dot(u, rn), t = dot(c, rn) * d / (abs(dn) < 1e-5 ? 1e-5 : dn);
     if (t > 0.0) { vec3 p = u * t - c * d; float R = length(p) / r; if (R > 1.28 && R < 2.36) {
       float s = a1.w * 50.0, fw = max(t / (uPx * uDpr) / r / max(abs(dn), 0.04), 1e-5), fine = 1.0 - smoothstep(0.006, 0.05, fw), k = vn(vec3(R * 9.0, s, 0.0)) * 0.55 + mix(0.22, vn(vec3(R * 34.0, s, 3.0)) * 0.45, fine);
       float a = smoothstep(1.28, 1.36, R) * smoothstep(2.36, 2.24, R) * (0.35 + 0.75 * k) * (1.0 - 0.85 * smoothstep(0.035, 0.012, abs(R - 1.93)));
-      vec3 q = p / r; float al = dot(q, uSun), sh = al < 0.0 && dot(q, q) - al * al < 1.0 ? 0.12 : 1.0; vec3 rc = mix(a3.rgb, a5.rgb, 0.35 + 0.5 * k) * (0.35 + 0.95 * sh); rc = mix(rc, uHaze, a5.w);
+      vec3 q = p / r; float al = dot(q, uSun), sh = al < 0.0 && dot(q, q) - al * al < 1.0 ? 0.12 : 1.0; vec3 rc = mix(a3.rgb, a5.rgb, 0.35 + 0.5 * k) * (0.35 + 0.95 * sh); rc = mix(rc, veil(uHaze, d), hz);
       a = clamp(a, 0.0, 0.92); acc = vec4(rc * a, a) + acc * (1.0 - a); z = t; } }
   }
   acc *= a4.w > 1.5 ? a4.w - 2.0 : a4.w;
@@ -1004,7 +1017,7 @@ void main() {
     float rim = smoothstep(1.0 - max(0.030, 3.0 * pix), 1.0 - pix, b) * (1.0 - smoothstep(1.0 - pix, 1.0 + pix, b)); acc.rgb += a6.rgb * rim * (mode == 10 ? 0.55 : 0.13);     // a thin shell of light: this is where it begins, and how big it really is
     acc *= 1.0 - smoothstep(1.0 - pix, 1.0 + pix, b);
   }
-  acc.rgb *= 1.0 - 0.75 * a5.w; acc.a *= 1.0 - 0.5 * a5.w; acc *= a4.w > 1.5 ? a4.w - 2.0 : a4.w; if (max(acc.a, max(acc.r, max(acc.g, acc.b))) < 0.002) discard;
+  { float f = fog(max(d - r * 0.9, 0.0)) * a5.w; acc.rgb = mix(acc.rgb, dot(acc.rgb, vec3(0.3, 0.55, 0.15)) * vec3(0.60, 0.82, 1.50), 0.45 * f) * (1.0 - 0.62 * f); acc.a *= 1.0 - 0.5 * f; } acc *= a4.w > 1.5 ? a4.w - 2.0 : a4.w; if (max(acc.a, max(acc.r, max(acc.g, acc.b))) < 0.002) discard;
   gl_FragDepth = zlog(max(-u.z * z * r, ZN)); o = min(acc, vec4(9.0));
 }`.replace('uMarble(u, c)', 'cross(cross(c, normalize(vec3(-0.45, 0.6, 0.66))), c) * 0.62');     // the highlight that makes it a marble
 
@@ -1013,7 +1026,7 @@ const holeVS = HEAD + DEPTH + `
 uniform mat3 uView; uniform vec2 uF; uniform vec4 uC; uniform float uR; out vec3 vP; flat out vec3 vC;
 void main() { vec3 c = uView * uC.xyz; vC = c; float d = uC.w, R = uR * 4.6; vec2 q = vec2((gl_VertexID & 1) == 0 ? -1.0 : 1.0, (gl_VertexID & 2) == 0 ? -1.0 : 1.0);
   if (d < R * 1.15) { vP = vec3(q / uF, -1.0); gl_Position = vec4(q, 0.0, 1.0); return; }
-  float S = R * d / sqrt(d * d - R * R); vec3 x = normalize(cross(vec3(0, 1, 0.01), c)), y = cross(c, x); vP = c * d + (x * q.x + y * q.y) * S; if (vP.z > -1e-3) { gl_Position = vec4(2, 2, 2, 1); return; } gl_Position = vec4(vP.xy * uF, 0.0, -vP.z); }`;
+  float S = R * d / sqrt(d * d - R * R); vec3 x = normalize(cross(vec3(0, 1, 0.01), c)), y = cross(c, x); if (c.z * d + S * 1.5 > -1e-3) { vP = vec3(q / uF, -1.0); gl_Position = vec4(q, 0.0, 1.0); return; } vP = c * d + (x * q.x + y * q.y) * S; gl_Position = vec4(vP.xy * uF, 0.0, -vP.z); }`;
 const holeFS = HEAD + DEPTH + NOISE + `
 in vec3 vP; flat in vec3 vC; uniform mat3 uView; uniform vec4 uC; uniform float uR, uTime, uGain; out vec4 o;
 void main() {
@@ -1027,7 +1040,7 @@ void main() {
       vec3 orb = normalize(cross(ax, p)); float dop = 1.0 + 0.55 * dot(orb, -normalize(v)); vec3 hot = mix(vec3(1.0, 0.36, 0.10), vec3(1.0, 0.86, 0.62), exp(-(R - 1.0) * 1.1) * dop); float a = clamp(e * 0.9, 0.0, 0.95); col += (1.0 - alpha) * hot * e * dop * dop * 2.2; alpha += (1.0 - alpha) * a; } }
     x = y; if (alpha > 0.985) break;
   }
-  float glow = exp(-max(sqrt(m2) - 1.0, 0.0) * 1.05) * smoothstep(4.6, 2.4, sqrt(m2)); col += vec3(1.0, 0.55, 0.25) * glow * 0.20 * (1.0 - alpha); alpha *= uGain; gl_FragDepth = zlog(max(-normalize(vP).z * max(b, 0.01) * uR, ZN)); o = vec4(min(col, vec3(12.0)) * uGain, alpha);
+  float glow = exp(-max(sqrt(m2) - 1.0, 0.0) * 1.05) * smoothstep(4.6, 2.4, sqrt(m2)); col += vec3(1.0, 0.55, 0.25) * glow * 0.20 * (1.0 - alpha); alpha *= uGain; gl_FragDepth = zlog(max(-normalize(vP).z * max(b, 0.01) * uR, ZN)); o = vec4(min(col, vec3(12.0)) * uGain * (1.0 - 0.75 * fog(max(uC.w - uR, 0.0))), alpha);
 }`;
 
 // ---------- the galaxy itself: a real volume you are inside, plus its resolved stars ----------
@@ -1072,7 +1085,7 @@ const { Camera, REST, Z_MIN, beside, findStart } = (() => {
 // The camera. One decision, kept to all the time: it flies behind you, looking slightly down, with your ball in the exact centre.
 //  - Only your own size moves it further back (Player.size), smoothly. Nothing else touches the distance except your own zoom.
 //  - The horizon stays level. Steering left and right turns the view about the galaxy's own axis, so the picture never tips over.
-//  - Turns ease in and out. Nothing about the view ever starts or stops at once.
+//  - Your ball turns first and the view swings after it, slowly. Nothing about the view ever starts or stops at once.
 //  - A planet in the way shortens the boom, softly, instead of shoving the camera aside.
 // Apart from that: free zoom from first person to the whole galaxy, a look back, and the opening dive.
 
@@ -1095,9 +1108,11 @@ class Camera {
     // left and right: about the galaxy's own up. Only close to straight up or down, where that means nothing, about the camera's own
     C.x = -q.x; C.y = -q.y; C.z = -q.z; C.w = q.w; rot(H, C, 0, s, 0); H.x *= w; H.y = mix(1, H.y, w); H.z *= w; norm(H);
     qmul(q, q, qaxis(Q, H.x, H.y, H.z, -yaw / mix(1, Math.max(0.75, Math.sqrt(flat)), w))); qmul(q, q, qaxis(Q, 1, 0, 0, -pitch));
-    // and whatever tilt is left after a loop drifts back to level by itself, upside down included, so there is no limit on looking up or down
+    this.level(q, flat, dt * 0.9);
+  }
+  level(q, flat, a) {                                  // whatever tilt is left after a loop drifts back to level by itself, upside down included, so there is no limit on looking up or down
     rot(A, q, 1, 0, 0); rot(W, q, 0, 1, 0); const roll = Math.atan2(A.y, Math.abs(W.y) + 1e-6) * Math.sign(W.y || 1);
-    qmul(q, q, qaxis(Q, 0, 0, 1, -roll * flat * (1 - Math.exp(-dt * 0.9))));
+    qmul(q, q, qaxis(Q, 0, 0, 1, -roll * flat * (1 - Math.exp(-a))));
   }
   step(dt, G) {
     const P = G.player, I = G.input; this.D = P.D;
@@ -1105,9 +1120,11 @@ class Camera {
     if (G.state === 'home') { qmul(this.from, qaxis(Q, 0, 1, 0, dt * 0.02), this.from); this.fp = 0; this.tilt = Math.atan((this.aspect < 0.8 ? 0.30 : 0.29) * this.h / this.fpx); return this.path(0, P.c, P.D); }
     const on = G.state === 'play', k = 1 - Math.exp(-dt * 10);
     this.sx += ((on ? I.x : 0) - this.sx) * k; this.sy += ((on ? I.y : 0) - this.sy) * k; this.rx += (this.sx - this.rx) * k; this.ry += (this.sy - this.ry) * k;     // two soft stages: a turn has no hard start and no hard stop
-    this.turn(this.steer, this.rx * 1.2 * dt, this.ry * 1.0 * dt, dt); rot(this.heading, this.steer, 0, 0, -1);
+    // how far the ball has already turned ahead of the view: the further, the slower it turns, until both go round together at the pace of the view
+    let yaw = this.rx * PAN[0], pitch = this.ry * PAN[1]; if (!I.lock) { rot(W, this.base, 1, 0, 0); const lx = dot(W, this.heading); rot(W, this.base, 0, 1, 0); const ly = -dot(W, this.heading), g = (r, l, m) => { const a = m / FOLLOW, q = clamp(l * Math.sign(r) / a, 0, 1); return r * mix(NIMBLE * m / PAN[0], m, q); }; yaw = g(this.rx, lx, PAN[0]); pitch = g(this.ry, ly, PAN[1]); }
+    this.turn(this.steer, yaw * dt, pitch * dt, dt); rot(this.heading, this.steer, 0, 0, -1);
     if (I.lock !== this.locked) { this.locked = I.lock; }
-    if (!this.locked) slerp(this.base, this.base, this.steer, 1 - Math.exp(-dt * 8));
+    if (!this.locked) { const s = this.steer, b = this.base, a = 2 * Math.acos(Math.min(1, Math.abs(s.x * b.x + s.y * b.y + s.z * b.z + s.w * b.w))); slerp(b, b, s, Math.min(1 - Math.exp(-dt * FOLLOW), 1.1 * dt / Math.max(a, 1e-6))); rot(W, this.base, 0, 0, -1); this.level(this.base, Math.max(0, 1 - W.y * W.y), dt * 2); }
     if (I.zoomRate) this.zoom(I.zoomRate * dt); this.zu = Math.min(this.zu, this.zMax);
     const a = Math.log2(this.z);
     this.z = 2 ** (a + (Math.log2(this.zu) - a) * (1 - Math.exp(-dt * 7)));
@@ -1214,7 +1231,7 @@ const { Renderer } = (() => {
 
 
 
-const REACH = 1.15, IS = 28, IMAX = 1500, T = V(), QI = Quat(), HAZE = [0.050, 0.066, 0.150];
+const REACH = 1.15, IS = 28, IMAX = 1500, T = V(), QI = Quat(), HAZE = [0.046, 0.070, 0.165];
 const GLOW = 0.105;                                    // brightness of the feeding grounds
 class Renderer {
   constructor(canvas) {
@@ -1272,7 +1289,7 @@ class Renderer {
     this.main = this.target(W, H, true); const s = Math.min(1, 330 / Math.max(w, h)); this.sky = this.target(Math.round(w * s), Math.round(h * s)); this.mips = []; let a = W, b = H; for (let i = 0; i < 6; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.mips.push(this.target(a, b)); }
   }
   use(n) { const p = this.p[n]; this.gl.useProgram(p.p); return p.u; }
-  common(u) { const gl = this.gl; if (u.uView) gl.uniformMatrix3fv(u.uView, false, this.view); if (u.uF) gl.uniform2f(u.uF, this.fx, this.fy); if (u.uPx) gl.uniform1f(u.uPx, this.fpx); if (u.uDpr) gl.uniform1f(u.uDpr, this.dpr); if (u.uTime) gl.uniform1f(u.uTime, this.t % 3600); if (u.uSun) gl.uniform3fv(u.uSun, this.sunV); if (u.uHaze) gl.uniform3fv(u.uHaze, HAZE); return u; }
+  common(u) { const gl = this.gl; if (u.uView) gl.uniformMatrix3fv(u.uView, false, this.view); if (u.uF) gl.uniform2f(u.uF, this.fx, this.fy); if (u.uPx) gl.uniform1f(u.uPx, this.fpx); if (u.uDpr) gl.uniform1f(u.uDpr, this.dpr); if (u.uTime) gl.uniform1f(u.uTime, this.t % 3600); if (u.uSun) gl.uniform3fv(u.uSun, this.sunV); if (u.uHaze) gl.uniform3fv(u.uHaze, HAZE); if (u.uYou) gl.uniform4fv(u.uYou, this.you); return u; }
 
   mask(kind, m, j, x, y, z) {                           // small wrap-around texture of missing cells for one octave
     const gl = this.gl, n = m.n, c = this.masks[kind]; let s = c.get(j);
@@ -1289,22 +1306,21 @@ class Renderer {
   add(x, y, z, r, look, q, alpha = 1, o = {}) {             // queue one ball
     const c = this.cam, dx = x - c.pos.x, dy = y - c.pos.y, dz = z - c.pos.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), px = r / d * c.fpx, big = look.ring || look.mode === 4 ? 2.4 : look.mode === 3 ? 2 : 1.3; if (d <= r * 0.999 || px < 0.6) return null;
     const m = (dx * c.f.x + dy * c.f.y + dz * c.f.z) / d; if (d > r * big && Math.acos(clamp(m, -1, 1)) > c.cone + Math.asin(Math.min(1, r * big / d)) + 0.02) return null;
-    const e = { dx: dx / d, dy: dy / d, dz: dz / d, d, r, look, q, alpha, px, haze: o.haze === undefined ? 0.52 * (1 - Math.exp(-Math.max(0, Math.log2(d / this.unit) - 1.2) / 6)) : o.haze, tag: o.tag, x, y, z }; this.list.push(e);
+    const e = { dx: dx / d, dy: dy / d, dz: dz / d, d, r, look, q, alpha, px, haze: o.haze === undefined ? 1 : o.haze, tag: o.tag, x, y, z }; this.list.push(e);
     if (look.moon && px > 7 && !o.moon) { const a = this.t * 0.22 + look.seed * 40, s = r * (2.1 + look.seed); this.add(x + Math.cos(a) * s, y + Math.sin(a * 0.9) * s * 0.35, z + Math.sin(a) * s, r * (0.14 + 0.12 * look.seed) * (alpha > 1.5 ? alpha - 2 : alpha), lookOf(8 + Math.floor(look.seed * 3), look.seed), qaxis(Quat(), 0, 1, 0, a), 1, { moon: 1, haze: e.haze }); }
     return e;
   }
   body(o, x, y, z, r, q, opt) {                         // a ball that may be changing class: the old surface underneath, the new one coming through
     const m = o.prev && o.morph < 1 ? smooth(0, 1, o.morph) : 1; if (m < 1) this.add(x, y, z, r, o.prev, q, o.prev.mode > 4 || o.look.mode > 4 ? 1 - m : 3 - m, opt); return this.add(x, y, z, r, o.look, q, m, opt);
   }
-  clear(e) { return { haze: 0.14 * (1 - Math.exp(-Math.max(0, Math.log2(dist(e, this.cam.pos) / this.unit) - 1.2) / 6)) }; }     // Earth stays crisp at any distance
   speck(j, level) { return smooth(-3.1, -2.1, j - level); }     // anything under about a sixth of your size is not worth a pixel, and shrinks out of the picture
   lens(o) { return smooth(-1.1, -2.1, o); }               // how much a ball of this size shrinks away in front of the lens instead of flying through it
   gather(G) {
     const c = this.cam, B = G.balls, P = G.player, kc = Math.log2(this.unit / FRAME); this.list.length = 0; this.seen = [];
     if (!(c.fp > 0.55)) { const p = P.b; this.body(P, p.x, p.y, p.z, p.rs, p.q, { haze: 0, tag: 'me' }); }
-    for (const e of B.awake) { if (e.still) continue; const o = Math.log2(e.rs) - 0.5 - kc, s = this.speck(stature(e), P.level); if (s < 0.05) continue; const i = this.body(e, e.x, e.y, e.z, e.rs * s * mix(1, smooth(0.08, 0.95, dist(e, c.pos) / this.unit), this.lens(o)), e.q, e.rival ? this.clear(e) : {}); if (i) { i.e = e; this.seen.push(i); } }
+    for (const e of B.awake) { if (e.still) continue; const o = Math.log2(e.rs) - 0.5 - kc, s = this.speck(stature(e), P.level); if (s < 0.05) continue; const i = this.body(e, e.x, e.y, e.z, e.rs * s * mix(1, smooth(0.08, 0.95, dist(e, c.pos) / this.unit), this.lens(o)), e.q, e.rival ? { haze: 0.85 } : {}); if (i) { i.e = e; this.seen.push(i); } }
     for (const m of B.giants) { const i = this.add(m.x, m.y, m.z, m.r, m.look, m.q); if (i) { i.giant = m.seed; if (i.px > 16) this.seen.push(i); } }
-    for (const m of B.marks) if (!m.eaten) { const w = smooth(-4.4, -3.2, m.k - P.level); if (w < 0.05) continue; const i = this.add(m.x, m.y, m.z, m.r * w, m.look, m.q, smooth(0, 1, m.a), this.clear(m)); if (i) { i.mark = m; i.earth = m.name === 'Earth'; if (i.px > 5) this.seen.push(i); } }
+    for (const m of B.marks) if (!m.eaten) { const w = smooth(-4.4, -3.2, m.k - P.level); if (w < 0.05) continue; const i = this.add(m.x, m.y, m.z, m.r * w, m.look, m.q, smooth(0, 1, m.a), { haze: m.name === 'Earth' ? 0.5 : 0.88 }); if (i) { i.mark = m; i.earth = m.name === 'Earth'; if (i.px > 5) this.seen.push(i); } }
     for (const m of G.fx.m) { const k = m.t * m.t; this.add(m.x + (m.to.x - m.x) * k, m.y + (m.to.y - m.y) * k, m.z + (m.to.z - m.z) * k, m.r * (1 - 0.8 * m.t), m.look, m.q, 1, {}); }
     for (let j = Math.max(-7, Math.floor(kc) - 5); j <= kc + ABOVE; j++) {
       const o = j - kc, dim = 1 - smooth(ABOVE - 6, ABOVE, o), cap = c.cap(j), soft = smooth(3.5, 5, o), tau = B.clock(j), L = BALL_L * 2 ** j, w = this.speck(j, P.level); if (w < 0.05) continue;
@@ -1326,6 +1342,7 @@ class Renderer {
     // one key light, over your shoulder; it turns slowly after you so nothing you face is ever a black disc
     set(T, -c.f.x * 0.62 + c.u.x * 0.55 - c.rt.x * 0.6, -c.f.y * 0.62 + c.u.y * 0.55 - c.rt.y * 0.6, -c.f.z * 0.62 + c.u.z * 0.55 - c.rt.z * 0.6); norm(T); if (!this.sun) this.sun = V(T.x, T.y, T.z); const k = 1 - Math.exp(-dt * 0.9); this.sun.x += (T.x - this.sun.x) * k; this.sun.y += (T.y - this.sun.y) * k; this.sun.z += (T.z - this.sun.z) * k; if (len(this.sun) < 0.05) set(this.sun, T.x, T.y, T.z); norm(this.sun);
     const s = this.sun; this.sunV = [s.x * c.rt.x + s.y * c.rt.y + s.z * c.rt.z, s.x * c.u.x + s.y * c.u.y + s.z * c.u.z, -(s.x * c.f.x + s.y * c.f.y + s.z * c.f.z)];
+    { const w = 1 / c.unit, x = (P.c.x - c.pos.x) * w, y = (P.c.y - c.pos.y) * w, z = (P.c.z - c.pos.z) * w; this.you = [x * c.rt.x + y * c.rt.y + z * c.rt.z, x * c.u.x + y * c.u.y + z * c.u.z, -(x * c.f.x + y * c.f.y + z * c.f.z), c.fp > 0.55 ? 0 : P.b.rs * w]; }     // your ball, as the camera sees it: it casts a shadow
     const n = this.gather(G), W = B.fixed[1], ours = W && W.t < 1, gr = ours ? W.r * (1 - W.t * W.t * W.t) : 1, cg = ours ? [(c.pos.x - W.x) / gr, (c.pos.y - W.y) / gr, (c.pos.z - W.z) / gr] : [0, 0, 0]; let u;     // the Milky Way: where it is and how big, also while you are swallowing it
     gl.bindVertexArray(this.empty); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.sky.f); gl.viewport(0, 0, this.sky.w, this.sky.h); u = this.common(this.use('sky')); gl.uniform3fv(u.uCam, cg); gl.uniform1f(u.uSeed, 1); gl.uniform1f(u.uOn, ours ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -1342,7 +1359,7 @@ class Renderer {
     u = this.common(this.use('dot')); gl.uniform1i(u.uMask, 0); gl.uniform1f(u.uPeak, BALL_P); for (let j = Math.max(-7, Math.floor(kc) - 5); j <= kc + 5; j++) { gl.uniform3fv(u.uCol, dotColor(j)); gl.uniform1f(u.uMode, classOf(j).mode); gl.uniform1f(u.uCap, c.cap(j)); gl.uniform1f(u.uLens, this.lens(j - kc)); const L = BALL_L * 2 ** j, w = this.speck(j, P.level); if (w < 0.01) continue; gl.uniform1f(u.uSoft, smooth(3.5, 5, j - kc)); gl.uniform3f(u.uMe, (P.c.x - c.pos.x) / L, (P.c.y - c.pos.y) / L, (P.c.z - c.pos.z) / L); this.lattice(u, 'dot', B.taken, j, BALL_L, ballSalt(j), 0, w * (1 - smooth(3.5, 5, j - kc)) * smooth(-5.4, -4.2, j - kc), c, B.clock(j), kf); }
     // feeding grounds, for the food that is the right size for you now and the next size up
     { const q = this.mist; let m = 0; for (let j = Math.floor(kf) - 1; j <= Math.floor(kf) + 2 && c.unit < P.D * 40; j++) { const w = smooth(-1.4, -0.6, j - kf) * (1 - smooth(0.5, 1.4, j - kf)) * GLOW * (1 - smooth(12, 40, c.unit / P.D)); if (w < 0.0005) continue; const far = ORB_L * 58 * 2 ** j;
-      for (const k of G.food.clouds(j, P.c)) { const x = k.x - c.pos.x, y = k.y - c.pos.y, z = k.z - c.pos.z, d = Math.sqrt(x * x + y * y + z * z), f = (x * c.f.x + y * c.f.y + z * c.f.z) / d, e = w * k.w * (1 - smooth(0.6, 1, d / far)) * mix(0.35, 1, smooth(0.5, 2.2, d / k.r)); if (e < 0.0005 || m >= 200 || (d > k.r * 1.3 && Math.acos(clamp(f, -1, 1)) > c.cone + Math.asin(Math.min(1, k.r / d)))) continue; q.set([x / this.unit, y / this.unit, z / this.unit, k.r / this.unit, k.hue, e, 0, 0], m++ * 8); } }
+      for (const k of G.food.clouds(j, P.c)) { const x = k.x - c.pos.x, y = k.y - c.pos.y, z = k.z - c.pos.z, d = Math.sqrt(x * x + y * y + z * z), f = (x * c.f.x + y * c.f.y + z * c.f.z) / d, e = w * k.w * (1 - smooth(0.6, 1, d / far)) * mix(0.35, 1, smooth(0.5, 2.2, d / k.r)) * (1 - 0.7 * fog(Math.max(0, d - k.r) / this.unit)); if (e < 0.0005 || m >= 200 || (d > k.r * 1.3 && Math.acos(clamp(f, -1, 1)) > c.cone + Math.asin(Math.min(1, k.r / d)))) continue; q.set([x / this.unit, y / this.unit, z / this.unit, k.r / this.unit, k.hue, e, 0, 0], m++ * 8); } }
       if (m) { u = this.common(this.use('mist')); gl.uniform1i(u.uNoise, 3); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(this.mvao); gl.bindBuffer(gl.ARRAY_BUFFER, this.mbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, q.subarray(0, m * 8)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, m); gl.bindVertexArray(this.empty); } this.nMist = m; }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     u = this.common(this.use('orb')); gl.uniform1i(u.uMask, 0); gl.uniform1i(u.uIcons, 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.icon); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(u.uPeak, ORB_P); gl.uniform1f(u.uDust, DUST); gl.uniform1f(u.uPick, PICK); gl.uniform1f(u.uNear, mix(0.42, 0.2, c.fp || 0));
@@ -1446,11 +1463,21 @@ class Hud {
     const p = this.proj(e), d = Math.hypot(e.x - c.pos.x, e.y - c.pos.y, e.z - c.pos.z), s = e.rs / d, cs = p.z / d, q = cs * cs - s * s; if (p.z <= 0 || s >= 1 || q < 0.02) return; const A = c.fpx * s * Math.sqrt(1 - s * s) / q, Bm = c.fpx * s / Math.sqrt(q); if (Bm < 3) return;
     const ox = p.x - this.w / 2, oy = p.y - this.h / 2, l = Math.hypot(ox, oy), k = l > 0 ? c.fpx * Math.sqrt(1 - cs * cs) * cs / q / l : 0, an = Math.atan2(oy, ox), g = 3; x.save();
     if (p.z > c.dist && c.fp < 0.5) { x.beginPath(); x.rect(0, 0, this.w, this.h); x.arc(this.w / 2, this.h / 2, P.r / Math.sqrt(Math.max(1e-9, c.dist * c.dist - P.r * P.r)) * c.fpx + 1, 0, 6.2832, true); x.clip(); }     // it passes behind your own ball
-    x.beginPath(); x.ellipse(this.w / 2 + ox * k, this.h / 2 + oy * k, A + g, Bm + g, an, 0, 6.2832); x.globalAlpha = e.warn * 0.55; x.strokeStyle = '#12020a'; x.lineWidth = 5 + 1.5 * e.heat; x.stroke(); x.globalAlpha = e.warn; x.strokeStyle = '#ff3b30'; x.lineWidth = 2 + 1.5 * e.heat; x.stroke(); x.restore();
+    x.beginPath(); x.ellipse(this.w / 2 + ox * k, this.h / 2 + oy * k, A + g, Bm + g, an, 0, 6.2832); x.globalAlpha = e.warn * 0.55; x.strokeStyle = '#12020a'; x.lineWidth = 5 + 1.5 * e.heat; x.stroke(); x.globalAlpha = e.warn; x.strokeStyle = '#ff3b30'; x.lineWidth = 1.3 + 1.6 * near + 1.2 * e.heat; x.stroke(); x.restore();
+  }
+  // Where you are heading. If there is something in your way the ring lies on it, exactly as big as your own ball would be over there:
+  // a small ring means it is still far off, and it grows to your size as you get there. Green: food. Red: it eats you. White: solid.
+  aimRing(a0) {
+    const G = this.G, P = G.player, c = G.cam, x = this.x, H = c.heading; if (c.zu >= 6 || c.fp > 0.5) return; let t = P.D * 7, hit = null;
+    for (const e of G.view.list) { if (e.tag === 'me' || e.r < P.r * 0.12) continue; const X = e.x - P.c.x, Y = e.y - P.c.y, Z = e.z - P.c.z, b = X * H.x + Y * H.y + Z * H.z; if (b <= 0) continue; const R = e.r + P.r * 0.8, q = X * X + Y * Y + Z * Z - b * b; if (q >= R * R) continue; const s = b - Math.sqrt(R * R - q); if (s > 0 && s < t) { t = s; hit = e; } }
+    const A = this.aimer = this.aimer || { on: 0, l: 1.6, c: [255, 255, 255] }, k = 1 - Math.exp(-this.dt * 7), v = hit ? hit.r / P.r : 0, to = !hit ? [255, 255, 255] : v < 1 / EAT ? [150, 245, 180] : v > EAT && v < NOTICE && hit.e && !hit.e.still ? [255, 120, 100] : [236, 240, 255];
+    if (hit && A.on < 0.05) A.l = Math.log2(t / P.D); A.on += ((hit ? 1 : 0) - A.on) * k; if (hit) A.l += (Math.log2(t / P.D) - A.l) * k; for (let i = 0; i < 3; i++) A.c[i] += (to[i] - A.c[i]) * k;
+    const n = P.D * 2 ** mix(1.6, A.l, A.on), p = this.proj({ x: P.c.x + H.x * n, y: P.c.y + H.y * n, z: P.c.z + H.z * n }); if (p.z <= 0) return; const r = mix(3.5, Math.max(4, P.r / p.z * c.fpx), A.on), col = 'rgb(' + A.c.map(Math.round) + ')', near = 1 - smooth(P.D * 0.5, P.D * 6, n);
+    x.globalAlpha = a0 * mix(0.5, 0.30 + 0.55 * near, A.on) * mix(1, smooth(0.2 * P.r, 2.5 * P.r, n), A.on); x.beginPath(); x.arc(p.x, p.y, r, 0, 7); if (A.on > 0.1) { x.strokeStyle = 'rgba(4,6,16,.45)'; x.lineWidth = (1.4 + 1.2 * near) * A.on + 2; x.stroke(); } x.strokeStyle = col; x.lineWidth = 1.4 + 1.2 * near * A.on; x.stroke(); if (A.on > 0.1) { x.globalAlpha *= A.on; x.fillStyle = col; x.beginPath(); x.arc(p.x, p.y, 1.6, 0, 7); x.fill(); }
   }
   // your place among the rivals, and a word whenever somebody passes somebody
   ranks(all) {
-    const G = this.G, P = G.player, me = all.findIndex(a => a.me) + 1; all.forEach((a, i) => { if (a.v) a.v.place = i + 1; }); this.place = me; if (G.state !== 'play' || G.time < 2) { this.was = new Map(all.filter(a => a.v).map(a => [a.v, a.k > P.kf])); return; }
+    const G = this.G, P = G.player, me = all.findIndex(a => a.me) + 1; all.forEach((a, i) => { if (a.v) a.v.place = i + 1; }); this.place = me; if (G.state !== 'play' || G.time < 2 || !this.was) { this.was = new Map(all.filter(a => a.v).map(a => [a.v, a.k > P.kf])); return; }
     for (const a of all) if (a.v) { const up = this.was.get(a.v), gap = a.k - P.kf; if (Math.abs(gap) < 0.04 || up === gap > 0) continue; this.was.set(a.v, gap > 0); if (G.time < (this.quiet || 0)) continue; this.quiet = G.time + 2.2; this.toast(gap > 0 ? a.n + ' passed you · you are ' + nth(me) : me === 1 ? 'You passed ' + a.n + ' · you are the biggest of all' : 'You passed ' + a.n + ' · you are ' + nth(me)); }
   }
   proj(p) { const c = this.G.cam; set(W, p.x - c.pos.x, p.y - c.pos.y, p.z - c.pos.z); const z = dot(W, c.f), x = dot(W, c.rt), y = dot(W, c.u); return { z, x: this.w / 2 + x / Math.max(1e-9, Math.abs(z)) * c.fpx, y: this.h / 2 - y / Math.max(1e-9, Math.abs(z)) * c.fpx }; }
@@ -1466,13 +1493,13 @@ class Hud {
       cand.sort((a, b) => b[3] - a[3]); let giants = 0, near = 0; const used = [];
       for (const [s, r, big] of cand) {
         const g = !s.e, rn = title(Math.log2(r)), nm = s.mark ? s.mark.name : rn + (ONES.has(rn) ? ' twin' : ''); if (s.mark ? false : g ? ++giants > (small ? 2 : 4) : ++near > (small ? 6 : 12)) continue; const p = this.proj(s); if (g && p.z > 0 && p.x > 0 && p.x < w) p.x = clamp(p.x, 76, w - (Math.abs(p.y + s.px - h / 2) < h * 0.25 + 40 ? 128 : 76)); const edge = s.e && s.e.rival ? s.px * 0.6 : 0; if (p.z <= 0 || p.x < 30 - edge || p.x > w - 30 + edge || p.y < 20 - edge || p.y > h - 20 + edge) continue; const rv = s.e && s.e.rival, lx = rv ? clamp(p.x, 70, w - (small ? 70 : 120)) : p.x, ly = rv ? Math.min(p.y + s.px + 20, h - (small ? 185 : 62)) : p.y; if (small ? ly < 125 : (lx < 275 && ly < 310) || (lx > w - 300 && ly < 195)) continue;   // never over the panels
-        const y = rv ? ly : p.y + (g ? Math.min(s.px * 0.98, h) + 15 : 0); if (p.z > c.dist && Math.hypot(lx - w / 2, y - h / 2) < me) continue; if (used.some(q => Math.abs(q[0] - lx) < 80 && Math.abs(q[1] - y) < 28)) continue; used.push([lx, y]);
+        const y = rv ? ly : p.y + (g ? Math.min(s.px * 0.98, h) + 15 : 0); if (p.z > c.dist && Math.hypot(lx - w / 2, y - h / 2) < me) continue; if (used.some(q => Math.abs(q[0] - lx) < 80 && Math.abs(q[1] - y) < 28)) continue; used.push([lx, y]); const gp = Math.max(0, Math.hypot(s.x - c.pos.x, s.y - c.pos.y, s.z - c.pos.z) - r), fz = fog(gp / c.unit) / FOG[0], sz = 1.18 - 0.36 * fz, fa = 1 - 0.35 * fz * fz, F = (w, q) => w + ' ' + (q * sz).toFixed(1) + 'px system-ui, sans-serif';     // near names are big, far ones small and faint
         if (s.e && s.e.rival) {                                                                      // a rival: place on the leaderboard, name, and how it compares with you
-          const up = big > EAT, dn = big < 1 / EAT, on = s.e.mood === 'charge', yy = ly, xx = lx; x.globalAlpha = a0 * smooth(0, 1.2, s.e.age = (s.e.age || 0) + this.dt); x.lineWidth = 3.5; x.strokeStyle = 'rgba(4,6,16,.8)'; x.font = '800 15px system-ui, sans-serif'; const t = '#' + (s.e.rival.place || 1) + ' ' + s.e.name; x.strokeText(t, xx, yy); x.fillStyle = up ? '#ff8f7d' : dn ? '#a9f5c0' : '#fff'; x.fillText(t, xx, yy);
-          const u = on ? s.e.warnT > 0 ? 'too close, back off' : 'coming for you' : up ? times(big) + ' your size' : dn ? 'you can eat it' : 'your size'; x.font = (on ? '700' : '500') + ' 12px system-ui, sans-serif'; x.strokeText(u, xx, yy + 16); x.fillText(u, xx, yy + 16);
+          const up = big > EAT, dn = big < 1 / EAT, on = s.e.mood === 'charge', yy = ly, xx = lx; x.globalAlpha = a0 * fa * smooth(0, 1.2, s.e.age = (s.e.age || 0) + this.dt); x.lineWidth = 3.5; x.strokeStyle = 'rgba(4,6,16,.8)'; x.font = F(800, 15); const t = '#' + (s.e.rival.place || 1) + ' ' + s.e.name; x.strokeText(t, xx, yy); x.fillStyle = up ? '#ff8f7d' : dn ? '#a9f5c0' : '#fff'; x.fillText(t, xx, yy);
+          const u = on ? s.e.warnT > 0 ? 'too close, back off' : 'coming for you' : up ? times(big) + ' your size' : dn ? 'you can eat it' : 'your size'; x.font = F(on ? 700 : 500, 12); x.strokeText(u, xx, yy + 16 * sz); x.fillText(u, xx, yy + 16 * sz);
         }
         else if (s.mark) {                                                                           // a landmark: what it is, and how far you still have to grow
-          const dn = big < 1 / EAT, on = s.mark === aim; x.globalAlpha = a0 * smooth(0.3, 0.9, s.mark.a === undefined ? 1 : s.mark.a); x.lineWidth = 3.5; x.strokeStyle = 'rgba(4,6,16,.8)'; x.font = '800 ' + (on ? 16 : 14) + 'px system-ui, sans-serif'; x.strokeText(nm, p.x, y); x.fillStyle = dn ? '#a9f5c0' : on ? '#ffce85' : '#e3ebff'; x.fillText(nm, p.x, y); x.font = '600 12.5px system-ui, sans-serif'; const t = dn ? 'you can eat it' : big < 1.12 ? 'almost big enough' : times(big) + ' your size'; x.strokeText(t, p.x, y + 16); x.fillText(t, p.x, y + 16);
+          const dn = big < 1 / EAT, on = s.mark === aim; x.globalAlpha = a0 * (on ? 1 : fa) * smooth(0.3, 0.9, s.mark.a === undefined ? 1 : s.mark.a); x.lineWidth = 3.5; x.strokeStyle = 'rgba(4,6,16,.8)'; x.font = F(800, on ? 16 : 14); x.strokeText(nm, p.x, y); x.fillStyle = dn ? '#a9f5c0' : on ? '#ffce85' : '#e3ebff'; x.fillText(nm, p.x, y); x.font = F(600, 12.5); const t = dn ? 'you can eat it' : big < 1.12 ? 'almost big enough' : times(big) + ' your size'; x.strokeText(t, p.x, y + 16 * sz); x.fillText(t, p.x, y + 16 * sz);
         }
         else if (g) { x.globalAlpha = a0 * 0.8 * smooth(20, 34, s.px); x.fillStyle = '#e3ebff'; x.strokeStyle = 'rgba(4,6,16,.7)'; x.lineWidth = 3; x.font = '600 12.5px system-ui, sans-serif'; x.strokeText(nm, p.x, y); x.fillText(nm, p.x, y); x.globalAlpha *= 0.85; x.font = '500 11.5px system-ui, sans-serif'; x.strokeText(times(big) + ' your size', p.x, y + 14); x.fillText(times(big) + ' your size', p.x, y + 14); }
         else { const fs = clamp(s.px * 0.30, 11, 20), danger = big > EAT, food = big < 1 / EAT; x.globalAlpha = a0 * smooth(13, 20, s.px) * 0.95; x.font = '700 ' + fs + 'px system-ui, sans-serif'; x.lineWidth = 3; x.strokeStyle = 'rgba(4,6,16,.75)'; const yy = p.y + s.px + fs * 0.9; x.strokeText(s.e.name, p.x, yy); x.fillStyle = danger ? '#ff9d8c' : food ? '#a9f5c0' : '#fff'; x.fillText(s.e.name, p.x, yy); }
@@ -1483,7 +1510,7 @@ class Hud {
       }
       // the landmark to go for is out of view: a small pointer at the edge says which way, and how big it is against you
       if (aim && aim.k < P.kf + 7) { const s = this.proj(aim), m = s.z > 0 ? aim.r / s.z * c.fpx * 0.5 : 0, out = s.z <= 0 || s.x < -m || s.x > w + m || s.y < -m || s.y > h + m; this.ptr = (this.ptr || 0) + ((out ? 1 : 0) - (this.ptr || 0)) * (1 - Math.exp(-this.dt * 4)); if (this.ptr > 0.02 && s) { set(W, aim.x - P.c.x, aim.y - P.c.y, aim.z - P.c.z); const an = Math.atan2(-(dot(W, c.u)), dot(W, c.rt)), k = Math.min(w * 0.40, h * (small ? 0.27 : 0.37)), X = w / 2 + Math.cos(an) * k, Y = h / 2 + Math.sin(an) * k, bg = aim.r / P.r; x.save(); x.translate(X, Y); x.rotate(an); x.globalAlpha = a0 * this.ptr * 0.9; x.fillStyle = bg < 1 / EAT ? '#a9f5c0' : '#ffce85'; x.beginPath(); x.moveTo(13, 0); x.lineTo(-7, -8); x.lineTo(-3, 0); x.lineTo(-7, 8); x.closePath(); x.fill(); x.restore(); const lx = clamp(X - Math.cos(an) * 26, 66, w - 66), ly = Y - Math.sin(an) * 26 + (Math.abs(Math.sin(an)) < 0.5 ? 22 : 0); x.globalAlpha = a0 * this.ptr * 0.95; x.fillStyle = bg < 1 / EAT ? '#a9f5c0' : '#ffce85'; x.lineWidth = 3; x.strokeStyle = 'rgba(4,6,16,.8)'; x.font = '700 13px system-ui, sans-serif'; const t = aim.name + ' · ' + (bg < 1 / EAT ? 'eat it' : times(bg)); x.strokeText(t, lx, ly); x.fillText(t, lx, ly); } }
-      { const H = c.heading, n = P.D * 3, s = this.proj({ x: P.c.x + H.x * n, y: P.c.y + H.y * n, z: P.c.z + H.z * n }); if (s.z > 0 && c.zu < 6) { x.globalAlpha = a0 * 0.5; x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.arc(s.x, s.y, 3.5, 0, 7); x.stroke(); } }     // where you are heading
+      this.aimRing(a0);
     }
     // never lose yourself: a ring marks your ball once it is too small to see
     const px = P.r / c.dist * c.fpx, k = 1 - smooth(5, 9, px); if (k > 0) { const p = this.proj(P.c); if (p.z > 0) { x.globalAlpha = k * (play ? 0.9 : 0.5 * smooth(0.5, 1.4, c.t || 0)); x.strokeStyle = '#ffb14a'; x.lineWidth = 2; const q = 11 + 1.5 * Math.sin(performance.now() / 260); x.beginPath(); x.arc(p.x, p.y, q, 0, 7); x.stroke(); x.fillStyle = '#ffb14a'; x.font = '700 12px system-ui, sans-serif'; x.fillText('YOU', p.x, p.y - q - 10); } }
@@ -1505,7 +1532,7 @@ const { BUILD } = (() => {
 
 
 
-const BUILD = '202612262219';
+const BUILD = '202612270050';
 const q = new URLSearchParams(location.search), $ = id => document.getElementById(id), buzz = s => { try { window.webkit.messageHandlers.haptic.postMessage(s); } catch (e) { } };
 const NEWS = { 12: 'You are as big as home', 19: 'You are a star like ours', 31: 'Not even light gets away from you', 32: 'A cloud 24 light years across, where stars are born', 33: 'Ten million stars, and all of them are you', 34: 'You are a galaxy now, 9,500 light years in radius', 36: 'You are the size of our whole galaxy', 37: 'As big as our neighbour galaxy, a trillion stars', 41: 'You are a family of galaxies', 42: 'More than a thousand galaxies', 43: 'A hundred thousand galaxies, ours was one of them', 45: 'The threads that hold everything together', 46: 'Everything there is' };
 const ATE = { Phobos: 'A whole moon of Mars', Mimas: 'Saturn will miss it', 'The Moon': 'No more tides', Earth: 'All of it, oceans included', Saturn: 'Rings and all', 'The Sun': 'It got dark', Gargantua: 'The black hole at the centre of the galaxy. Keep going, galaxies are next', 'The Milky Way': 'Every star you flew past. Other galaxies are next', Andromeda: 'A trillion stars in one bite', 'The Universe': 'Everything there was. It turns out there is more' };
@@ -1557,7 +1584,8 @@ class Game {
     { const g = this.balls.goal(P.kf); if (g && g.k < P.kf + 9) { const x = g.x - p.x, y = g.y - p.y, z = g.z - p.z, d = Math.sqrt(x * x + y * y + z * z), w = g.r * EAT < p.r ? 0.7 / d : 0; t.x += x * w; t.y += y * w; t.z += z * w; } }     // a landmark it has outgrown is worth a detour
     t.x += fx; t.y += fy; t.z += fz; norm(t); cp(T, t); this.aimAt(dt);
   }
-  aimAt() { const c = this.cam, T = this.tgt; look(this.tq = this.tq || Quat(), T); const a = 0.09; c.steer.x += (this.tq.x - c.steer.x) * 0; const d = this.tq.x * c.steer.x + this.tq.y * c.steer.y + this.tq.z * c.steer.z + this.tq.w * c.steer.w, s = d < 0 ? -1 : 1; for (const k of ['x', 'y', 'z', 'w']) c.steer[k] += (this.tq[k] * s - c.steer[k]) * a; const l = Math.hypot(c.steer.x, c.steer.y, c.steer.z, c.steer.w); for (const k of ['x', 'y', 'z', 'w']) c.steer[k] /= l; }
+  aimAt(dt) { const c = this.cam, T = this.tgt; if (dt) { const Q = c.steer, R = rot(V(), Q, 1, 0, 0), U = rot(V(), Q, 0, 1, 0), x = dot(T, R), y = dot(T, U), z = dot(T, c.heading), I = this.input; I.x = clamp(Math.atan2(x, z) * 2.5, -1, 1); I.y = clamp(-Math.atan2(y, Math.hypot(x, z)) * 2.5, -1, 1); return; }     // with the same keys, and no quicker, than a person
+    look(this.tq = this.tq || Quat(), T); const a = 0.09; c.steer.x += (this.tq.x - c.steer.x) * 0; const d = this.tq.x * c.steer.x + this.tq.y * c.steer.y + this.tq.z * c.steer.z + this.tq.w * c.steer.w, s = d < 0 ? -1 : 1; for (const k of ['x', 'y', 'z', 'w']) c.steer[k] += (this.tq[k] * s - c.steer[k]) * a; const l = Math.hypot(c.steer.x, c.steer.y, c.steer.z, c.steer.w); for (const k of ['x', 'y', 'z', 'w']) c.steer[k] /= l; }
   fast(sec, dt = 1 / 30) { const n = Math.round(sec / dt); for (let i = 0; i < n && this.state === 'play'; i++) this.step(dt); return this.player.kf; }
 
   frame(t) {
