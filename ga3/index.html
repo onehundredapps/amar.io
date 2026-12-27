@@ -1,29 +1,29 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Galaxy Arena</title><meta name="description" content="Start as a space rock. Eat your way up through planets, stars, black holes and galaxies to the whole universe, and on into the next one."><meta name="theme-color" content="#04050c">
+<title>Galaxy Arena</title><meta name="description" content="Start as a space rock. Eat your way up through planets, stars, black holes and galaxies to the whole universe, and on into the next one."><meta name="theme-color" content="#060606">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#04050c;color:#fff;overflow:hidden;font:500 14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#050505;color:#ffffff;overflow:hidden;font:500 14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#over{pointer-events:none}
 .ui{position:fixed;z-index:3;opacity:0;pointer-events:none;transition:opacity .5s}[data-state=play] .ui.p{opacity:1}[data-state=play] .ui.p.hit{pointer-events:auto}
-#me{left:calc(20px + env(safe-area-inset-left));top:calc(18px + env(safe-area-inset-top));width:236px;text-shadow:0 1px 6px #000a}#cls{font-size:25px;font-weight:800;letter-spacing:-.01em;line-height:1.1}#size{color:#c9d5f2;margin:3px 0 9px;font-variant-numeric:tabular-nums}
-#bar{height:7px;border-radius:9px;background:#ffffff26;overflow:hidden}#fill{height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#ff8a1f,#ffc83d);transition:width .15s linear}#next{margin-top:6px;font-size:13px;color:#ffce85}
-#ladder{left:calc(20px + env(safe-area-inset-left));top:calc(134px + env(safe-area-inset-top));font-size:12.5px;color:#c4d0ee;text-shadow:0 1px 4px #000}#ladder div{display:flex;align-items:center;gap:9px;height:21px}#ladder i{width:7px;height:7px;border-radius:9px;border:1.5px solid #9fb0d8}#ladder .done i{background:#9fb0d8}#ladder .me{color:#fff;font-weight:700}#ladder .me i{background:#ffb02e;border-color:#ffb02e;box-shadow:0 0 0 4px #ffb02e33}
-#board{right:calc(70px + env(safe-area-inset-right));top:calc(18px + env(safe-area-inset-top));width:216px;font-size:13px;text-shadow:0 1px 4px #000c}#board div{display:flex;justify-content:space-between;gap:10px;height:20px;color:#c9d5f2}#board b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#board em{font-style:normal;color:#95a5cc;white-space:nowrap}#board .me,#board .me em{color:#ffc061}#board .up b{color:#ff9d8c}#board .dn b{color:#a9f5c0}
-#zoom{right:calc(14px + env(safe-area-inset-right));top:50%;height:min(330px,46vh);width:40px;transform:translateY(-50%);border-radius:20px;background:#0b1024a6;border:1px solid #ffffff2e;touch-action:none;cursor:pointer}#zoom button{position:absolute;left:0;width:38px;height:26px;border:0;background:none;color:#fff;font-size:19px;line-height:24px;padding:0;cursor:pointer}#zin{top:0}#zout{bottom:0}#zoom:before{content:"";position:absolute;left:18px;width:3px;top:28px;bottom:28px;border-radius:3px;background:#ffffff33}#knob{position:absolute;left:8px;width:23px;height:23px;margin-top:-11px;border-radius:50%;background:#ffb02e;box-shadow:0 1px 8px #0009;pointer-events:none}
-#power{left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:8px}#power div{position:relative;overflow:hidden;border-radius:9px;background:#0b1024b3;padding:7px 13px;font-weight:700;font-size:13px;white-space:nowrap}#power u{position:absolute;left:0;top:0;bottom:0;opacity:.45;background:#ffb21f}#power span{position:relative}#power .safe u{background:#54c8ff}#power .g0 u{background:#2fe05a}#power .g1 u{background:#ff5fc0}#power .g2 u{background:#3f8bff}
-#banner{left:0;right:0;top:7%;text-align:center;text-shadow:0 2px 18px #000c}#banner b{display:block;font-size:clamp(28px,5vw,48px);font-weight:850;letter-spacing:-.02em;line-height:1.05}#banner span{display:block;margin-top:6px;font-size:15px;color:#dbe5ff}#banner.on{animation:ban 2.6s both}@keyframes ban{0%{opacity:0;transform:scale(.94)}9%{opacity:1;transform:none}76%{opacity:1}100%{opacity:0}}
-#toast{left:50%;bottom:15%;transform:translateX(-50%);padding:9px 17px;border-radius:10px;background:#0b1024c9;font-weight:600;white-space:nowrap}[data-state=play] #toast{opacity:0}[data-state=play] #toast.on{opacity:1}#stats{left:50%;bottom:52px;transform:translateX(-50%);font-size:12px;color:#bcd}
-.tip{border:1px solid #ffffff40;background:#0b1024a6;color:#fff;border-radius:50%;width:36px;height:36px;font:600 16px system-ui;cursor:pointer}#tip2{right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom))}
-.pad{width:76px;height:76px;border-radius:50%;border:1.5px solid #ffffff4d;background:#0b10248c;color:#fff;font:800 13px system-ui;display:none;place-items:center;touch-action:none}.pad.on{background:#ffb02ecc;color:#221200}#bBoost{right:calc(18px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));width:88px;height:88px;background:linear-gradient(0deg,#ffb02e8c var(--t,100%),#0b10248c var(--t,100%))}#bBoost.on{background:linear-gradient(0deg,#ffb02eee var(--t,100%),#0b1024b3 var(--t,100%));color:#fff}#bBoost.dry{opacity:.55!important}
-#boost{left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:210px;max-width:60vw;height:22px;border-radius:11px;overflow:hidden;background:#0b1024b3;border:1px solid #ffffff2e;text-align:center}#boost u{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#ff8a1f,#ffc83d);opacity:.75}#boost.dry u{background:#8b93a8}#boost span{position:relative;font:700 11px/20px system-ui;letter-spacing:.06em;text-shadow:0 1px 3px #000b}
+#me{left:calc(20px + env(safe-area-inset-left));top:calc(18px + env(safe-area-inset-top));width:236px;text-shadow:0 1px 6px #000000aa}#cls{font-size:25px;font-weight:800;letter-spacing:-.01em;line-height:1.1}#size{color:#d5d5d5;margin:3px 0 9px;font-variant-numeric:tabular-nums}
+#bar{height:7px;border-radius:9px;background:#ffffff26;overflow:hidden}#fill{height:100%;width:0;border-radius:9px;background:#fff;transition:width .15s linear}#next{margin-top:6px;font-size:13px;color:#d3d3d3}
+#ladder{left:calc(20px + env(safe-area-inset-left));top:calc(134px + env(safe-area-inset-top));font-size:12.5px;color:#d0d0d0;text-shadow:0 1px 4px #000000}#ladder div{display:flex;align-items:center;gap:9px;height:21px}#ladder i{width:7px;height:7px;border-radius:9px;border:1.5px solid #afafaf}#ladder .done i{background:#afafaf}#ladder .me{color:#ffffff;font-weight:700}#ladder .me i{background:#fff;border-color:#fff;box-shadow:0 0 0 4px #ffffff33}
+#board{right:calc(70px + env(safe-area-inset-right));top:calc(18px + env(safe-area-inset-top));width:216px;font-size:13px;text-shadow:0 1px 4px #000000cc}#board div{display:flex;justify-content:space-between;gap:10px;height:20px;color:#d5d5d5}#board b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#board em{font-style:normal;color:#a4a4a4;white-space:nowrap}#board .me{background:#fff;color:#000;border-radius:5px;margin:0 -7px;padding:0 7px;text-shadow:none;line-height:20px}#board .me b{font-weight:800}#board .me em{color:#444}#board .up b{color:#fff}#board .dn b{color:#a4a4a4}
+#zoom{right:calc(14px + env(safe-area-inset-right));top:50%;height:min(330px,46vh);width:40px;transform:translateY(-50%);border-radius:20px;background:#101010a6;border:1px solid #ffffff2e;touch-action:none;cursor:pointer}#zoom button{position:absolute;left:0;width:38px;height:26px;border:0;background:none;color:#ffffff;font-size:19px;line-height:24px;padding:0;cursor:pointer}#zin{top:0}#zout{bottom:0}#zoom:before{content:"";position:absolute;left:18px;width:3px;top:28px;bottom:28px;border-radius:3px;background:#ffffff33}#knob{position:absolute;left:8px;width:23px;height:23px;margin-top:-11px;border-radius:50%;background:#ffffff;box-shadow:0 1px 8px #00000099;pointer-events:none}
+#power{left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:8px}#power div{position:relative;overflow:hidden;border-radius:9px;background:#101010b3;padding:7px 13px;font-weight:700;font-size:13px;white-space:nowrap}#power u{position:absolute;left:0;top:0;bottom:0;opacity:.32;background:#fff}#power span{position:relative}
+#banner{left:0;right:0;top:7%;text-align:center;text-shadow:0 2px 18px #000000cc}#banner b{display:block;font-size:clamp(28px,5vw,48px);font-weight:850;letter-spacing:-.02em;line-height:1.05}#banner span{display:block;margin-top:6px;font-size:15px;color:#e5e5e5}#banner.on{animation:ban 2.6s both}@keyframes ban{0%{opacity:0;transform:scale(.94)}9%{opacity:1;transform:none}76%{opacity:1}100%{opacity:0}}
+#toast{left:50%;bottom:15%;transform:translateX(-50%);padding:9px 17px;border-radius:10px;background:#101010c9;font-weight:600;white-space:nowrap}[data-state=play] #toast{opacity:0}[data-state=play] #toast.on{opacity:1}#stats{left:50%;bottom:52px;transform:translateX(-50%);font-size:12px;color:#cacaca}
+.tip{border:1px solid #ffffff40;background:#101010a6;color:#ffffff;border-radius:50%;width:36px;height:36px;font:600 16px system-ui;cursor:pointer}#tip2{right:calc(16px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom))}
+.pad{width:76px;height:76px;border-radius:50%;border:1.5px solid #ffffff4d;background:#1010108c;color:#ffffff;font:800 13px system-ui;display:none;place-items:center;touch-action:none}.pad.on{background:#ffffffcc;color:#141414}#bBoost{right:calc(18px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));width:88px;height:88px;background:linear-gradient(0deg,#ffffff8c var(--t,100%),#1010108c var(--t,100%))}#bBoost.on{background:linear-gradient(0deg,#ffffffee var(--t,100%),#101010b3 var(--t,100%));color:#ffffff}#bBoost.dry{opacity:.55!important}
+#boost{left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:210px;max-width:60vw;height:22px;border-radius:11px;overflow:hidden;background:#101010b3;border:1px solid #ffffff2e;text-align:center}#boost u{position:absolute;left:0;top:0;bottom:0;width:100%;background:#fff;opacity:.34}#boost.dry u{opacity:.14}#boost span{position:relative;font:700 11px/20px system-ui;letter-spacing:.06em;text-shadow:0 1px 3px #000}
 #bBrake{left:calc(18px + env(safe-area-inset-left));bottom:calc(34px + env(safe-area-inset-bottom))}#bBack{left:calc(106px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:62px;height:62px;font-size:12px}
 .card{position:fixed;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:16px;text-align:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .45s}[data-state=home] #home,[data-state=dead] #dead{opacity:1;pointer-events:auto}
-h1{margin:0 0 6px;font-size:clamp(40px,9vw,92px);font-weight:900;letter-spacing:-.035em;line-height:.95;color:#ff9a2e;text-shadow:0 0 44px #ff7a1a66,0 3px 0 #a84a00}h2{margin:0;font-size:clamp(28px,5vw,44px);font-weight:850;letter-spacing:-.02em}p{margin:0;color:#d5dff8;font-size:16px;max-width:34em}
-input{width:min(300px,80vw);height:50px;border-radius:12px;border:1px solid #ffffff3d;background:#0a0f22cc;color:#fff;font:600 18px system-ui;text-align:center;outline:0;-webkit-user-select:text;user-select:text}input:focus{border-color:#ffb02e}input::placeholder{color:#8fa0c8}
-.go{width:min(300px,80vw);height:56px;border:0;border-radius:12px;background:linear-gradient(#ffb43c,#ff8a1f);color:#2a1300;font:850 21px system-ui;letter-spacing:.02em;cursor:pointer}.go:hover{filter:brightness(1.07)}.go:focus-visible,.tip:focus-visible{outline:3px solid #fff;outline-offset:3px}
-#help{position:fixed;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,90vw);max-height:86vh;overflow:auto;padding:20px 24px;border-radius:16px;background:#0a0f22f2;border:1px solid #ffffff2e;display:none;cursor:pointer}#help.on{display:block}#help h3{margin:0 0 10px;font-size:19px}#help dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:0;font-size:14px}#help dt{font-weight:700;color:#ffc061}#help dd{margin:0;color:#d5dff8}#help p{margin-top:13px;font-size:14px}.touch{display:none}
-#fail{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:#04050c;padding:30px;text-align:center}
+h1{margin:0 0 6px;font-size:clamp(40px,9vw,92px);font-weight:900;letter-spacing:-.035em;line-height:.95;color:#fff;text-shadow:0 3px 0 #6a6a6a}h2{margin:0;font-size:clamp(28px,5vw,44px);font-weight:850;letter-spacing:-.02em}p{margin:0;color:#dfdfdf;font-size:16px;max-width:34em}
+input{width:min(300px,80vw);height:50px;border-radius:12px;border:1px solid #ffffff3d;background:#0f0f0fcc;color:#ffffff;font:600 18px system-ui;text-align:center;outline:0;-webkit-user-select:text;user-select:text}input:focus{border-color:#ffffff}input::placeholder{color:#9f9f9f}
+.go{width:min(300px,80vw);height:56px;border:0;border-radius:12px;background:#fff;color:#000;font:850 21px system-ui;letter-spacing:.02em;cursor:pointer}.go:hover{filter:brightness(1.07)}.go:focus-visible,.tip:focus-visible{outline:3px solid #ffffff;outline-offset:3px}
+#help{position:fixed;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,90vw);max-height:86vh;overflow:auto;padding:20px 24px;border-radius:16px;background:#0f0f0ff2;border:1px solid #ffffff2e;display:none;cursor:pointer}#help.on{display:block}#help h3{margin:0 0 10px;font-size:19px}#help dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:0;font-size:14px}#help dt{font-weight:700;color:#fff}#help dd{margin:0;color:#dfdfdf}#help p{margin-top:13px;font-size:14px}.touch{display:none}
+#fail{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:#050505;padding:30px;text-align:center}
 @media (pointer:coarse){[data-state=play] .pad{display:grid;pointer-events:auto;opacity:1}#tip2,#boost{display:none}.desk{display:none}.touch{display:contents}#toast{bottom:27%}}
 @media (max-width:700px){#ladder{display:none}#board{top:calc(16px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));width:128px;font-size:11.5px}#board div:nth-child(n+5):not(.me){display:none}#board em{display:none}#me{width:180px;left:calc(16px + env(safe-area-inset-left))}#cls{font-size:21px}#power{top:calc(112px + env(safe-area-inset-top));flex-direction:column;align-items:center}#zoom{height:min(250px,34vh);top:43%}#banner{top:19%}}
 @media (max-height:480px){#ladder{display:none}#zoom{height:44vh;top:38%}#board div:nth-child(n+6){display:none}h1{font-size:44px}.card{gap:9px}}
@@ -35,13 +35,13 @@ input{width:min(300px,80vw);height:50px;border-radius:12px;border:1px solid #fff
 <div class="ui p" id="boost"><u></u><span>SPACE · BOOST</span></div><button class="ui pad" id="bBoost">BOOST</button><button class="ui pad" id="bBrake">BRAKE</button><button class="ui pad" id="bBack">BACK</button>
 <div class="card" id="home"><h1>GALAXY ARENA</h1><input id="name" maxlength="16" placeholder="Your name" autocomplete="off" spellcheck="false" aria-label="Your name"><button class="go" id="play">PLAY</button><button class="tip" id="tip" aria-label="How to play">i</button></div>
 <div class="card" id="dead"><h2 id="by"></h2><p id="final"></p><p id="record"></p><button class="go" id="again">PLAY AGAIN</button></div>
-<div id="help"><h3>How to play</h3><dl><div class="desk" style="display:contents"><dt class="desk">Arrow keys</dt><dd class="desk">Steer</dd><dt class="desk">Space</dt><dd class="desk">Hold to boost</dd><dt class="desk">W / S or wheel</dt><dd class="desk">Zoom in / out, up to the whole galaxy</dd><dt class="desk">Shift</dt><dd class="desk">Brake</dd><dt class="desk">C</dt><dd class="desk">Look back</dd><dt class="desk">V</dt><dd class="desk">Lock the view direction</dd></div><div class="touch"><dt>Drag</dt><dd>Steer</dd><dt>Pinch</dt><dd>Zoom, up to the whole galaxy</dd><dt>BOOST</dt><dd>Hold for a burst of speed</dd><dt>BRAKE</dt><dd>Stop</dd><dt>BACK</dt><dd>Look behind you</dd></div></dl><p>Eat orbs and anything smaller than you. The food is in the glowing green clouds: flying straight on through empty space gets you almost nothing, so pick a cloud, clear it, and move on when you have outgrown it. Near things are bright and clear, far ones fade into the haze. The ring ahead lies on whatever you are flying at, as big as you would be over there, and turns green for food and red for something that eats you. A red outline means it can swallow you. The seven rivals on the leaderboard are out there with you: get too close to a bigger one and it warns you, then charges, so keep your distance until you have outgrown it. For the first 15 seconds nothing can swallow you. Each time you double in size you become the next thing up: rocks, planets, stars, black holes, galaxies, the whole universe, and then on into the next one. It never ends. A named landmark is always ahead of you: head for it, grow, and eat it.</p></div>
+<div id="help"><h3>How to play</h3><dl><div class="desk" style="display:contents"><dt class="desk">Arrow keys</dt><dd class="desk">Steer</dd><dt class="desk">Space</dt><dd class="desk">Hold to boost</dd><dt class="desk">W / S or wheel</dt><dd class="desk">Zoom in / out, up to the whole galaxy</dd><dt class="desk">Shift</dt><dd class="desk">Brake</dd><dt class="desk">C</dt><dd class="desk">Look back</dd><dt class="desk">V</dt><dd class="desk">Lock the view direction</dd></div><div class="touch"><dt>Drag</dt><dd>Steer</dd><dt>Pinch</dt><dd>Zoom, up to the whole galaxy</dd><dt>BOOST</dt><dd>Hold for a burst of speed</dd><dt>BRAKE</dt><dd>Stop</dd><dt>BACK</dt><dd>Look behind you</dd></div></dl><p>Eat orbs and anything smaller than you. White balls you can eat. Black balls eat you. Grey ones are solid and leave you alone, and a black one turns white as you outgrow it. The food is in the pale clouds: flying straight on through empty space gets you almost nothing, so pick a cloud, clear it, and move on when you have outgrown it. Near things are strong and clear, far ones fade into the grey. The ring ahead lies on whatever you are flying at, as big as you would be over there, crossed out if it eats you and broken if it is solid. A white outline means it can swallow you, a double one that it is coming for you. The seven rivals on the leaderboard are out there with you: get too close to a bigger one and it warns you, then charges, so keep your distance until you have outgrown it. For the first 15 seconds nothing can swallow you. Each time you double in size you become the next thing up: rocks, planets, stars, black holes, galaxies, the whole universe, and then on into the next one. It never ends. A named landmark is always ahead of you: head for it, grow, and eat it.</p></div>
 <div id="fail"><p></p></div>
 <script>
 (() => {
 'use strict';
 // ---- scale.js
-const { ABOVE, BALL_L, BALL_P, BOOST, BOOST_FILL, EARTH_R, EAT, EPO, FOG, FOLLOW, FRAME, GIANTS, HOLE_R, LEAN, NIMBLE, NOTICE, ORB_L, ORB_S, PAN, RG, RUNGS, SAFE, SPEED, STOMACH, TRUCE, TURN, WARN, boostTime, clamp, cosmos, count, fog, km, meal, mix, nameOf, need, orbBase, pull, rungOf, sizeText, smooth, spiral, title, tru, worth } = (() => {
+const { ABOVE, BALL_L, BALL_P, BOOST, BOOST_FILL, EARTH_R, EAT, EPO, FOG, FOLLOW, FRAME, GIANTS, HAZE, HOLE_R, LEAN, NIGHT, NIMBLE, NOTICE, ORB_L, ORB_S, PAN, RG, RUNGS, SAFE, SHADE, SPEED, STOMACH, TRUCE, TURN, WARN, boostTime, clamp, cosmos, count, fog, km, meal, mix, nameOf, need, orbBase, pull, rungOf, sizeText, smooth, spiral, title, tone, tru, worth } = (() => {
 // The ladder. Everything in the game hangs off one idea: size is measured in doublings, and the ladder never ends.
 // Rung k covers radii from 2^k to 2^(k+1), and each rung is named after a real thing. After the last one, the universe,
 // comes the first one again: your universe was a grain of dust in a bigger one.
@@ -85,9 +85,15 @@ const WARN = 2.1;                             // seconds a rival glares at you b
 const EAT = 1.05;                             // you must be this much wider than something to swallow it
 const NOTICE = 14;                            // a ball this many times wider than you is too big to notice you
 const ORB_L = 4, ORB_S = 0.16;                // orb spacing and radius, in units of their rung
-// How distance looks. Space here has a thin blue haze: what is as near as you are is clear, and everything beyond gets paler, bluer and
+// The picture is black, white and grey, and the shade of a ball tells you what it is to you: white you can eat, black eats you, grey is solid
+// and leaves you alone. k is its size against yours, in doublings. It turns from one into the other slowly, as you grow. The shaders use the same rule.
+const SHADE = [0.78, 0.0015, 0.235];             // white, black, grey
+const tone = (k, still) => { const up = smooth(-0.14, 0.14, k), n = Math.log2(NOTICE), big = still ? 1 : smooth(n - 0.3, n + 0.3, k); return [mix(mix(SHADE[0], SHADE[1], up * (still ? 0 : 1)), SHADE[2], still ? up : big), up * (1 - 0.8 * big)]; };     // how light, and how much light catches its edge
+const HAZE = 0.066;                            // the grey that far things fade into
+const NIGHT = [0.0080, 0.0200];                // and the night behind it all, below and above
+// How distance looks. Space here has a thin haze: what is as near as you are is clear and strong, and everything beyond gets greyer and
 // flatter the further it is, by the same rule for every single thing. w is the distance in camera distances.
-const FOG = [0.80, 0.25, 2.4];                 // the most there ever is, where it starts and how quickly it thickens, in doublings
+const FOG = [0.72, 0.30, 2.9];                 // the most there ever is, where it starts and how quickly it thickens, in doublings
 const fog = w => FOG[0] * (1 - Math.exp(-Math.max(0, Math.log2(Math.max(w, 1e-3)) - FOG[1]) / FOG[2]));
 const LEAN = 0.40;                             // the camera looks down past the ball by this much, so the ball is dead centre and the way ahead stays clear above it
 const BALL_L = 34, BALL_P = 0.34;              // ball spacing (units of their rung) and how many cells hold one
@@ -113,7 +119,7 @@ function sizeText(kf) {                       // how big you really are
   const t = kf + TURN * EPO.n, i = Math.floor(t), f = t - i; if (i >= TURN) return count(2 ** (t - Math.floor(t / TURN) * TURN + 0.5)) + ' universes wide';
   if (i < 31) return km(2 ** t) + ' radius'; const r = REAL[i - 31] ** (1 - f) * REAL[i - 30] ** f; return r < 1e12 ? km(r) + ' radius' : r < LY * 0.5 ? (r / 1e12).toFixed(1) + ' trillion km radius' : count(r / LY) + ' light years radius';
 }
-return { ABOVE, BALL_L, BALL_P, BOOST, BOOST_FILL, EARTH_R, EAT, EPO, FOG, FOLLOW, FRAME, GIANTS, HOLE_R, LEAN, NIMBLE, NOTICE, ORB_L, ORB_S, PAN, RG, RUNGS, SAFE, SPEED, STOMACH, TRUCE, TURN, WARN, boostTime, clamp, cosmos, count, fog, km, meal, mix, nameOf, need, orbBase, pull, rungOf, sizeText, smooth, spiral, title, tru, worth };
+return { ABOVE, BALL_L, BALL_P, BOOST, BOOST_FILL, EARTH_R, EAT, EPO, FOG, FOLLOW, FRAME, GIANTS, HAZE, HOLE_R, LEAN, NIGHT, NIMBLE, NOTICE, ORB_L, ORB_S, PAN, RG, RUNGS, SAFE, SHADE, SPEED, STOMACH, TRUCE, TURN, WARN, boostTime, clamp, cosmos, count, fog, km, meal, mix, nameOf, need, orbBase, pull, rungOf, sizeText, smooth, spiral, title, tone, tru, worth };
 })();
 // ---- noise.js
 const { CLOUDS, H, K, U, cloudAt, galaxy, ground, pcg3, rnd, wrap } = (() => {
@@ -227,7 +233,7 @@ class Mask {
   }
 }
 
-const O = { x: 0, y: 0, z: 0, cx: 0, cy: 0, cz: 0, r: 0, hue: 0, kind: -1, key: 0 };
+const O = { x: 0, y: 0, z: 0, cx: 0, cy: 0, cz: 0, r: 0, kind: -1, key: 0 };
 function orbAt(j, x, y, z) {                     // fills O, returns false for an empty cell
   const wx = wrap(x), wy = wrap(y), wz = wrap(z);
   pcg3(wx + orbSalt(j), wy, wz);
@@ -240,7 +246,7 @@ function orbAt(j, x, y, z) {                     // fills O, returns false for a
   O.x = (x + 0.5 + ((a >>> 16) * I16 - 0.5) * 0.84) * L;
   O.y = (y + 0.5 + ((b >>> 16) * I16 - 0.5) * 0.84) * L;
   O.z = (z + 0.5 + ((c >>> 16) * I16 - 0.5) * 0.84) * L;
-  O.cx = x; O.cy = y; O.cz = z; O.r = ORB_S * 2 ** j; O.hue = (b & 65535) * I16;
+  O.cx = x; O.cy = y; O.cz = z; O.r = ORB_S * 2 ** j;
   const t = (c & 65535) * I16; const u = t / PICK; O.kind = u >= 1 ? -1 : u < 0.34 ? 0 : u < 0.47 ? 1 : u < 0.53 ? 2 : u < 0.80 ? 3 : u < 0.94 ? 4 : 5;   // the strong ones are rare
   O.key = a * 2097152 + (b >>> 11);
   return true;
@@ -283,107 +289,14 @@ class Food {
 return { DUST, Food, I16, Mask, O, ORB_N, ORB_P, PICK, RIPE, orbAt, orbSalt, pocketSalt };
 })();
 // ---- looks.js
-const { EARTH, MARKS, axisOf, classOf, dotColor, earthMap, lookOf, markLook, pose, reskin } = (() => {
-// What a ball of each rung looks like. Modes: 0 rock and ice, 1 oceans and air, 2 gas giant, 3 star, 4 black hole,
-// and the see-through ones: 5 nebula, 6 star cluster, 7 galaxy, 8 group of galaxies, 9 cosmic web, 10 a whole universe.
-
-
-const c = h => [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255].map(v => v ** 2.2);
-// [mode, colour variants "base,second,accent", rough/feature strength, ring chance, moon chance, halo colour]
-const T = [
-  [0, ['8f8375,4d443c,c9bba6', '7d8794,3f4650,c3ccd6', 'a5764f,4f3524,e0b58c'], 1.0, 0, 0, '6f7f9f'],         // Space Rock
-  [0, ['9fb7c4,4c5a66,eafaff', '8fa39a,414f49,dffff0'], 0.9, 0, 0, '7fe0ff'],                                    // Comet
-  [0, ['6e6a68,2e2b2b,d9f4ff', '857a6c,3a332c,fff0d0'], 0.9, 0, 0, '9fe8ff'],                                    // Halley
-  [0, ['a08468,57432f,d8bf9f', '8d7a74,43383a,cbb7ac'], 1.0, 0, 0, '8f7f6f'],                                    // Phobos
-  [0, ['6b6763,2f2d2c,a59f98', '71606a,33282f,b59aa8'], 1.0, 0, 0, '77808f'],                                    // Mathilde
-  [0, ['c4bdb0,7b7468,f4efe4', 'aab8c2,65727c,f0f8ff'], 0.8, 0, 0, '9fb0c8'],                                    // Prometheus
-  [0, ['b5533a,5c2318,e8b08a', 'c2703a,64301a,f2c894'], 0.9, 0, 0, 'ff9468'],                                    // Amalthea
-  [0, ['c7ccd2,7f868f,ffffff', 'b9c9d8,6e8296,ffffff'], 1.0, 0, 0, 'a8c8f0'],                                    // Mimas
-  [0, ['7b7a7c,414145,f4fbff', '86796d,463e38,fff6e0'], 0.8, 0, 0.1, '8fa0b8'],                                  // Ceres
-  [0, ['a9a29b,6a5f59,8a4a38', '9aa3ad,58616c,7a4258'], 0.7, 0, 0.1, 'a0a8c0'],                                  // Charon
-  [0, ['b9b6b0,5e5d5f,efeeea', 'c4b9a4,6b604f,f7efdd'], 0.8, 0, 0.05, 'a8b4cc'],                                 // The Moon
-  [0, ['c8683a,6e2f1c,f6e8dc', 'd4844a,7c3a20,fff0e0', 'b8543c,5e2424,f0dcd8'], 0.45, 0, 0.35, 'ff9a66'],        // Mars
-  [1, ['0b3f86,3f7a35,ffffff', '0a4f7c,6a7a35,ffffff', '123a78,8a6a3c,ffffff'], 0.5, 0, 0.6, '5fb4ff'],          // Earth
-  [1, ['0c6a6e,b0793a,ffffff', '3a2a7a,3f9a6a,ffe8ff', '7a1f3a,d09a4a,fff0e0', '0a5a40,c0b060,ffffff'], 0.5, 0.12, 0.5, '7fffd8'], // Super-Earth
-  [2, ['2f62d8,5f9cff,dff0ff', '2aa0b8,7fe4e0,f0ffff', '5a4fd0,9a90ff,f0e8ff'], 0.35, 0.25, 0.5, '6fa8ff'],      // Neptune
-  [2, ['d8b67a,a8804a,fff0cc', 'c89a8a,8a5a58,ffe4d8', 'a8b48a,6a7a58,f4ffd8'], 0.5, 1, 0.5, 'ffd890'],          // Saturn
-  [2, ['d0a27c,8f4f34,fff0e0', 'b88a9a,6a3a5a,ffe4f0', '7aa8a0,2f6a70,e8fff8'], 1.0, 0.15, 0.6, 'ffb888'],       // Jupiter
-  [3, ['ff4a1c,8a1204,ff9a5c'], 0.9, 0, 0, 'ff4a20'], [3, ['ff8a30,a83a08,ffd090'], 0.6, 0, 0.1, 'ff8a38'],      // dwarfs
-  [3, ['ffb042,d0600e,fff0c0'], 0.5, 0, 0.1, 'ffae44'], [3, ['c8dcff,5a88f0,ffffff'], 0.25, 0, 0, '9cc0ff'],     // Sun, Sirius
-  [3, ['8fb8ff,2f5ae8,f0f8ff'], 0.25, 0, 0, '6f9cff'], [3, ['ffb060,c85a18,ffe4b0'], 0.5, 0, 0, 'ffa050'],       // Regulus, Pollux
-  [3, ['ff9c48,b8480c,ffdca0'], 0.6, 0, 0, 'ff9040'], [3, ['ffa838,c0500c,ffe8b0'], 0.6, 0, 0, 'ff9c38'],        // Hamal, Arcturus
-  [3, ['7fa8ff,2440e0,e8f2ff'], 0.3, 0, 0, '6090ff'], [3, ['ff5c30,98200c,ffb070'], 0.9, 0, 0, 'ff5430'],        // Rigel, Gacrux
-  [3, ['d8e6ff,6a90f8,ffffff'], 0.2, 0, 0, 'a8c8ff'], [3, ['ff5028,901408,ffa468'], 1.0, 0, 0, 'ff4c28'],        // Deneb, Antares
-  [3, ['ff6a2c,a0200c,ffc080'], 1.2, 0, 0, 'ff6030'], [3, ['ff3c20,780c08,ff9860'], 1.3, 0, 0, 'ff3420'],        // Betelgeuse, Stephenson 2-18
-  [4, ['ffb060,c2440e,fff0d8', 'ffa84c,a83210,ffe8c0'], 1, 0, 0, 'ff9a50'],                                       // Black Hole
-  [5, ['ff3f6e,2fb8c8,fff0e0', 'ff7a3a,2f6fe0,ffe8c8', 'b04fff,28c89a,ffe0ff'], 1, 0, 0, 'ff7f9a'],                // Orion Nebula
-  [6, ['ffdca8,9fc0ff,ffffff', 'ffc890,bcd4ff,fff4e0'], 1, 0, 0, 'ffdca8'],                                       // Omega Centauri
-  [7, ['8fb4ff,ffd8a8,ff6fa0', 'b0a0ff,ffd090,ff7fc0'], 5, 0, 0, '9fb8ff'],                                       // Magellanic Cloud
-  [7, ['7fb0ff,ffe0b0,ff5f90', '6fd0ff,fff0c8,ff7f6a'], 2, 0, 0, '8fb0ff'],                                       // Triangulum
-  [7, ['7fa8ff,ffd090,ff5f9a', '9f8cff,ffc890,ff6fc0', '6fd0ff,fff0c0,ff7f6a'], 1, 0, 0, '7f9cff'],               // Milky Way
-  [7, ['86a8ff,ffd8a0,ff6f9a', '7fc4ff,ffe0b8,ff8f6a', 'c08cff,ffd0a0,ff6fc0'], 0, 0, 0, '8fa4ff'],               // Andromeda
-  [7, ['6f9cff,ffe0b0,ff5f8a', 'ffb070,fff0d0,ff5f50', '5fe0e0,ffe8c0,ff70b0'], 9, 0, 0, '86a8ff'],               // Rubin's Galaxy
-  [7, ['9a86ff,ffd0b0,ff70d0', '70b8ff,fff0d0,ff7090', 'ff9f7a,fff0d8,ff5f7a'], 9, 0, 0, 'a090ff'],               // Malin 1
-  [7, ['ffc88a,fff0d0,ffa060', 'ffb898,ffe8d0,ff9070'], 3, 0, 0, 'ffcf9a'],                                       // IC 1101
-  [8, ['8fb0ff,ffd8a8,7f5cff', 'ffc890,9fc0ff,ff5f9a'], 6, 0, 0, '9fa8ff'],                                       // Local Group
-  [8, ['ffd8a8,8fb0ff,b04fff', '9fc8ff,ffd0a0,ff4f9a'], 20, 0, 0, 'c08cff'],                                      // Virgo Cluster
-  [9, ['b060ff,ffb458,fff0d8', '5f8cff,ff9a50,ffffff'], 0, 0, 0, 'b080ff'],                                       // Laniakea
-  [9, ['4f9cff,ffc070,fff4e0', 'ff5fa8,ffc860,fff0e0'], 1, 0, 0, '7fb0ff'],                                       // Sloan Great Wall
-  [9, ['8a5cff,ff8f50,ffe8d0', '3fc0d8,ffb060,ffffff'], 2, 0, 0, '9f90ff'],                                       // Cosmic Web
-  [10, ['7f7cff,ffb068,ffffff', '4fb0ff,ff8fb0,ffffff', 'c070ff,ffd070,ffffff'], 1, 0, 0, 'a8c0ff']]              // The Universe
-  .map(t => ({ mode: t[0], pal: t[1].map(p => p.split(',').map(c)), rough: t[2], ring: t[3], moon: t[4], halo: c(t[5]) }));
-
-const fr = x => x - Math.floor(x);
-const classOf = k => { const t = Math.floor(k) + TURN * EPO.n; return T[t < 0 ? 0 : t % TURN]; };
-const KINDS = [0, 0, 1, 1, 2, 3, 4];                     // for the classes that come in every shape: spiral, barred, many-armed, elliptical, ring
-// from the second universe on, worlds come in colours ours does not have
-const shift = (q, n) => { if (n < 1) return q; const a = n * 2.1, c = Math.cos(a), s = Math.sin(a), k = (1 - c) / 3, r = 0.57735 * s; return [q[0] * (c + k) + q[1] * (k - r) + q[2] * (k + r), q[0] * (k + r) + q[1] * (c + k) + q[2] * (k - r), q[0] * (k - r) + q[1] * (k + r) + q[2] * (c + k)].map(v => Math.max(0.01, v)); };
-function lookOf(k, seed) {
-  const t = classOf(k), p = t.pal[Math.floor(fr(seed * 91.7) * t.pal.length)], v = 0.82 + 0.36 * fr(seed * 37.3), w = 0.12 * (fr(seed * 53.9) - 0.5);
-  const tint = q => [q[0] * v * (1 + w), q[1] * v, q[2] * v * (1 - w)];
-  const n = t.mode < 3 ? Math.floor((Math.floor(k) + TURN * EPO.n) / TURN) : 0, kind = t.mode === 7 && t.rough === 9 ? KINDS[Math.floor(fr(seed * 13.7) * 7)] : t.rough;
-  return { mode: t.mode, a: shift(tint(p[0]), n), b: shift(tint(p[1]), n), c: p[2], halo: shift(t.halo, n), rough: kind, ring: fr(seed * 17.13) < t.ring ? 1 : 0, moon: fr(seed * 71.9) < t.moon ? 1 : 0, seed };
-}
-function reskin(o, k) { o.prev = o.look; o.look = lookOf(k, o.seed); o.morph = 0; }     // a new class of world: the old surface melts into the new one
-function dotColor(k) {                           // average lit colour, for balls too small to show a surface
-  const t = classOf(k), p = t.pal[0], s = t.mode === 3 ? 1.25 : t.mode === 4 ? 0.12 : t.mode > 4 ? 1 : 0.8;
-  return [0, 1, 2].map(i => (p[0][i] * 0.65 + p[1][i] * 0.2 + p[2][i] * 0.15) * s);
-}
-
-// Discs have an axis, fixed by the seed (the shaders use the same formula). pose() turns a ball so that its axis points along n.
-function axisOf(seed) { const a = seed * 57, z = fr(seed * 23.7) * 2 - 1, s = Math.sqrt(1 - z * z); return V(s * Math.cos(a), z, s * Math.sin(a)); }
-const A0 = V(), X0 = V(), Q0 = Quat();
-function pose(q, seed, n, k = 1) {               // k < 1: only part of the way, for easing into it
-  const a = axisOf(seed); rot(A0, q, a.x, a.y, a.z); cross(X0, A0, n); const c = dot(A0, n), w = Math.acos(Math.max(-1, Math.min(1, c))); if (w < 1e-4) return q; if (Math.hypot(X0.x, X0.y, X0.z) < 1e-6) { X0.x = 1; X0.y = X0.z = 0; } norm(X0); return qmul(q, qaxis(Q0, X0.x, X0.y, X0.z, w * k), q);
-}
-
-// The real Earth: oceans and air like the other water worlds, but with our own continents (rough = 2 tells the shader to use the map).
-const EARTH = { mode: 1, a: c('0a3a80'), b: c('3c7434'), c: [1, 1, 1], halo: c('5fb4ff'), rough: 2, ring: 0, moon: 1, seed: 0.9 };
+const { MARKS } = (() => {
 // Landmarks: one of a kind, at true size, standing still. There is always one ahead to grow towards. Size as a power of two.
 const MARKS = [[3.5, 'Phobos'], [7.63, 'Mimas'], [10.76, 'The Moon'], [12.637, 'Earth'], [15.83, 'Saturn'], [19.41, 'The Sun'], [22.59, 'Pollux'], [25.71, 'Rigel'], [28.98, 'Betelgeuse'],
   [31, 'Gargantua'], [33.4, 'Omega Centauri'], [36, 'The Milky Way'], [37.5, 'Andromeda'], [40.4, 'IC 1101'], [43.3, 'Laniakea'], [46.3, 'The Universe']];
-function markLook(name, k) { if (name === 'Earth' && k + TURN * EPO.n < TURN) return EARTH; const l = lookOf(Math.floor(k), name === 'Saturn' ? 0.031 : 0.137); if (name === 'Saturn') l.ring = 1; l.moon = 0; if (name === 'Andromeda') l.rough = 0; return l; }
-const LAND = ['-168 66 -162 70 -156 71 -141 70 -128 70 -115 68 -108 68 -95 68 -94 72 -85 69 -82 67 -87 64 -94 61 -94 58 -88 56 -82 55 -80 51 -79 54 -77 57 -78 62 -73 62 -69 59 -65 60 -61 56 -56 52 -60 50 -66 50 -65 48 -61 46 -66 44 -70 43 -70 41.5 -74 40 -76 37 -76 35 -81 31 -80 26 -81 25 -83 29 -85 30 -90 29 -94 29.5 -97 27 -97 22 -94 18 -91 18.5 -90 21 -87 21 -88 16 -83 15 -83 10 -80 9 -77 8.5 -79 7.5 -83 8.5 -86 11 -92 14.5 -96 16 -102 18 -105 20 -106 23 -109 26 -112 30 -114.5 31.5 -112 27 -110 23 -114 28 -117 33 -121 35 -124 40 -124 47 -128 51 -133 56 -140 60 -147 61 -152 59 -158 56 -164 54.5 -158 58 -162 59 -166 62 -161 64',
-  '-73 78 -60 82 -35 83.5 -20 81 -19 76 -22 71 -32 68 -40 65 -43 60 -49 62 -53 67 -54 71 -60 76', '-80 73 -72 71 -62 66 -65 62 -72 64 -78 65 -73 68 -85 70', '-90 77 -75 79 -62 82.5 -90 82', '-117 72 -105 73 -102 69 -115 69', '-85 22 -77 20 -74 20 -80 23', '-74 18.5 -69 18.5 -70 20 -73 20',
-  '-77 8 -72 12 -62 10.5 -52 5 -50 0 -44 -2.5 -35 -6 -35 -9 -39 -13 -39 -18 -41 -22 -48 -26 -49 -29 -53 -33 -58 -34.5 -57 -38 -62 -39 -65 -43 -66 -48 -69 -52 -67 -55 -73 -53 -75 -48 -73 -40 -71 -30 -70 -18 -76 -14 -81 -5 -80 0 -77 4',
-  '-6 35.5 10 37 11 34 20 31 25 32 32 31 34 27 37 21 39 16 43 12 51 12 47 5 41 -2 39 -7 41 -15 35 -20 35 -24 32 -28 27 -34 18 -34.5 15 -27 12 -17 13 -9 9 -1 9 4 4 6.5 -4 5 -8 4.5 -13 8 -17 14 -17 21 -13 27 -10 31', '49 -12 50 -16 47 -25 44 -24 44 -17',
-  '-9 43 -9 37 -5 36 0 38.5 3 42 8 44 10 43.5 13 41 16 38 17 40 18.5 40 14 43 13 45.5 16 43.5 19.5 41 21 37.5 23 37 23 40 27 41 26 39 28 36.5 36 36 35 31.5 32.5 30.5 35 28 39 21 43 13 52 16 59 21 56 25 51 25 48 30 52 27 57 26 61 25 67 25 72 20 74 14 77 8 80 13 81 16 87 21 91 22.5 94 17 98 15 99 8 103 2 103.5 4 100 12 105 9 109 12 106 18 109 21 115 22.5 121 28 121 32 119 36 122 37 118 39 122 40 125 39 126 35 129 36 128 39 132 43 140 49 140 54 136 54.5 143 59 153 59 156 57 156 51 162 56 164 60 171 60 179 63 180 66 180 69 170 70 160 70 140 73 128 72 113 74 104 78 90 75.5 80 73 72 73 69 68 60 69 54 68.5 44 68 44 66 40 64 33 67 41 67 31 70 25 71 16 69 12 65 5 62 5 59 8 58 11 59 13 55.5 16 57 19 60 17 61 21 64 24 66 25 65 21 62 23 60 30 60 24 59 22 57 20 54.5 11 54 10 57.5 8 57 8 54 4 52 -1 49.5 -4.5 48.5 -1 46 -2 43.5',
-  '-5 50 1 51 1.5 53 -2 56 -3 58.5 -6 57 -4 54 -5 52', '-10 52 -6 52 -6 55 -9 54.5', '-24 65.5 -19 63.5 -14 65 -16 66.5 -22 66.3', '130 32 135 34 140 35.5 141.5 40 145 43.5 141.5 45.5 140 42 138 37.5 133 35.5', '120.3 23 121.5 25 121 22', '80 9.5 82 7 80 6', '120 18 122 18 124 13 126 8 125 6 122 8 122 12 120 14',
-  '95 5.5 103 -1 106 -6 102 -4', '109 1 113 3 117 7 119 5 117 0 116 -4 111 -3', '105 -6.5 114 -7.5 114 -8.7 106 -7.5', '119 -5 121 1 125 1.5 121 -1 123 -4.5', '131 -1 141 -2.5 147 -6 150 -10.5 143 -8.5 138 -8 133 -4',
-  '114 -22 122 -18 129 -15 132 -11.5 137 -12 136 -15.5 140 -17.5 142 -11 146 -19 153 -26 153 -31 150 -37.5 144 -38.5 138 -35.5 135 -34.5 131 -31.5 124 -33.5 115 -34.5', '145 -41 148 -41 147 -43.5', '173 -35 178 -38 175 -41.5 174 -39', '173 -41 174 -42 170 -46.5 167 -46', '52 71 58 71 68 77 58 75', '11 79 20 77 26 80 15 80'];
-const SOUTH = '-180 -78 -160 -77 -150 -76 -120 -74 -100 -72.5 -75 -73 -66 -67 -58 -63.5 -62 -70 -62 -75 -40 -78 -25 -74 -10 -71 10 -70 40 -69 55 -66.5 80 -68 100 -66 120 -67 140 -66.5 160 -69 170 -72 165 -78 180 -78 180 -90 -180 -90';
-const LAKES = ['28 43 31 46 37 46 41 42 36 42 31 41.3', '47 45 53 46.5 53 40 54 37 50 37 49 41', '-92 47 -85 48 -83 45.5 -80 43 -83 42 -86 43 -88 44.5'];
-const DRY = ['-16 27 -5 32 10 33 25 31 33 29 37 20 35 15 15 14 -15 16', '36 30 48 30 57 22 52 17 43 15', '50 35 60 27 66 28 68 40 78 45 60 46 52 42', '76 38 80 32 98 32 104 38 115 43 105 46 88 44', '116 -24 124 -20 135 -19 143 -24 141 -31 128 -31 118 -30', '-117 36 -112 40 -105 36 -102 28 -107 27 -114 31', '14 -20 24 -20 24 -28 17 -30', '-70 -18 -67 -22 -68 -30 -71 -28', '-71 -40 -66 -40 -68 -50 -72 -48'];
-function earthMap() {                            // red: land, green: desert, blue: ice
-  const m = document.createElement('canvas'), x = m.getContext('2d'); m.width = 1024; m.height = 512; x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 512);
-  const fill = (list, col, mode) => { x.globalCompositeOperation = mode; x.fillStyle = col; for (const s of list) { const p = s.split(' ').map(Number); x.beginPath(); for (let i = 0; i < p.length; i += 2) x[i ? 'lineTo' : 'moveTo']((p[i] + 180) / 360 * 1024, (90 - p[i + 1]) / 180 * 512); x.closePath(); x.fill(); } };
-  fill([...LAND, SOUTH], '#f00', 'source-over'); fill(LAKES, '#000', 'source-over'); fill(DRY, '#0f0', 'lighter'); fill([SOUTH, LAND[1], LAND[3]], '#00f', 'lighter');
-  const o = document.createElement('canvas'), y = o.getContext('2d'); o.width = 256; o.height = 128; y.imageSmoothingEnabled = true; y.imageSmoothingQuality = 'high'; y.drawImage(m, 0, 0, 256, 128); return o;
-}
-return { EARTH, MARKS, axisOf, classOf, dotColor, earthMap, lookOf, markLook, pose, reskin };
+return { MARKS };
 })();
 // ---- balls.js
-const { B, BALL_N, Balls, DRIFT, ballAt, ballSalt, drift, lone, outside, push, roll, stature, zone } = (() => {
+const { B, BALL_N, Balls, DRIFT, ballAt, ballSalt, drift, lone, outside, push, stature, zone } = (() => {
 // The other balls. One population at every size, from pebbles to supergiants, laid out by hash so it never has to be
 // respawned around you: yesterday's threat is today's peer and tomorrow's snack, in the same place in the same universe.
 // Balls near you wake up and play; everything further off follows a slow closed-form drift.
@@ -431,13 +344,11 @@ class Balls {
   // ---- landmarks: one of a kind, at true size, standing still. Two are always out there ahead of you: one to eat soon, one to grow towards ----
   get earth() { return this.marks.find(m => m.name === 'Earth') || null; }
   mark(i) { const n = MARKS.length, c = Math.floor(i / n), m = MARKS[i - c * n]; return { i, k: m[0] + TURN * (c - EPO.n), name: m[1] + (c ? ' ' + (c + 1) : '') }; }
-  settle(m, p, from, into = this.marks) {               // put one down, facing the place you see it from, and clear away what was there
-    const r = 2 ** m.k; Object.assign(m, { x: p.x, y: p.y, z: p.z, r, look: m.i === undefined ? lookOf(Math.floor(m.k), m.seed) : markLook(MARKS[m.i % MARKS.length][1], m.k), q: Quat(), e: null, eaten: false, d: norm(V(from.x - p.x, from.y - p.y, from.z - p.z)), spin: 0, a: 1, lost: 0 }); into.push(m);
-    if (m.look.mode > 3) pose(m.q, m.look.seed, norm(set(T0, m.d.x * 0.6, m.d.y * 0.6 + 0.8, m.d.z * 0.6))); this.turn(m, 0);
+  settle(m, p, from, into = this.marks) {               // put one down and clear away what was there
+    const r = 2 ** m.k; Object.assign(m, { x: p.x, y: p.y, z: p.z, r, seed: m.seed === undefined ? 0.137 : m.seed, e: null, eaten: false, a: 1, lost: 0 }); into.push(m);
     for (let j = Math.floor(m.k) - 7; j <= m.k + 18; j++) { const L = BALL_L * 2 ** j, w = Math.min(12, Math.ceil(r / L + 1.4)), x0 = Math.floor(p.x / L), y0 = Math.floor(p.y / L), z0 = Math.floor(p.z / L); for (let z = -w; z <= w; z++) for (let y = -w; y <= w; y++) for (let x = -w; x <= w; x++) if (ballAt(j, x0 + x, y0 + y, z0 + z) && dist(B, p) < r * 1.1 + B.r * 1.3 + 0.22 * L) this.taken.add(j, B.key, B.cx, B.cy, B.cz, undefined); }
     return m;
   }
-  turn(m, dt) { if (m.look.mode > 3) return; m.spin += dt * 0.02; qmul(m.q, qaxis(Q0, m.d.x, m.d.y, m.d.z, 0.41), qaxis(Q1, 0, 1, 0, Math.atan2(m.d.x, m.d.z) + 1.22 + m.spin)); }     // on Earth the Americas face you first, axis tilted 23 degrees
   place(m, G) {                                         // a free spot ahead of you, a little to one side, far enough off to hang there whole
     const c = G.cam, P = G.player, r = 2 ** m.k, tan = Math.tan(c.fov / 2), ours = m.i < MARKS.length;
     for (let n = 0; n < 40; n++) {
@@ -455,7 +366,7 @@ class Balls {
   giant(G, first) {
     const P = G.player, c = G.cam, k = P.kf + (first ? rnd(5, 13) : rnd(10, 13.5)), r = 2 ** k, a = rnd(0.055, 0.13) * (Math.random() < 0.2 ? 1.5 : 1), d = r / Math.sin(a);
     for (let n = 0; n < 12; n++) {
-      unit(T2); const p = V(P.c.x + T2.x * d, P.c.y + T2.y * d, P.c.z + T2.z * d); if (first) { rot(T0, first.to, 0, 0, -1); if (dot(T2, T0) < -0.7) continue; } else if (c.sees(p, r * (P.look.mode === 3 ? 2.4 : 1.5))) continue;     // (at the start: not in the path of the opening dive)
+      unit(T2); const p = V(P.c.x + T2.x * d, P.c.y + T2.y * d, P.c.z + T2.z * d); if (first) { rot(T0, first.to, 0, 0, -1); if (dot(T2, T0) < -0.7) continue; } else if (c.sees(p, r * 1.5)) continue;     // (at the start: not in the path of the opening dive)
       if (!EPO.n && len(p) < (k > 33.9 ? RG * 1.25 : HOLE_R * 3) + r * 1.2) continue; let ok = true;
       for (const o of [...this.giants, ...this.marks]) { const e = dist(o, P.c); if (o.eaten || e < o.r) continue; if (((o.x - P.c.x) * T2.x + (o.y - P.c.y) * T2.y + (o.z - P.c.z) * T2.z) / e > Math.cos(a + Math.asin(Math.min(1, o.r / e)) + (o.name === 'Earth' ? 0.12 : 0.05)) || dist(o, p) < (o.r + r) * 1.3) { ok = false; break; } }
       for (let j = Math.floor(k) - 1; j <= k + ABOVE && ok; j++) { const L = BALL_L * 2 ** j, x0 = Math.floor(p.x / L), y0 = Math.floor(p.y / L), z0 = Math.floor(p.z / L); for (let z = -1; z <= 1 && ok; z++) for (let y = -1; y <= 1 && ok; y++) for (let x = -1; x <= 1; x++) if (ballAt(j, x0 + x, y0 + y, z0 + z) && dist(B, p) < B.r * 1.15 + r * 1.3) { ok = false; break; } }
@@ -468,8 +379,8 @@ class Balls {
   tend(dt, G) {
     const P = G.player, kf = P.kf, c = G.cam;
     for (const m of this.fixed) if (m.eaten && m.t < 1) { m.t = Math.min(1, m.t + dt / 1.4); const q = m.t * m.t; m.x = P.c.x * q; m.y = P.c.y * q; m.z = P.c.z * q; }     // the hole, or the whole Milky Way, falls into you
-    for (const m of this.marks) { this.turn(m, dt); m.a = Math.min(1, m.a + dt * 0.35); }     // a new one comes out of the haze slowly
-    for (const m of this.giants) this.turn(m, dt); if (G.state !== 'play') return;
+    for (const m of this.marks) m.a = Math.min(1, m.a + dt * 0.35);     // a new one comes out of the haze slowly
+    if (G.state !== 'play') return;
     if ((this.gt = (this.gt || 0) - dt) <= 0) { this.gt = 0.3; for (const m of this.giants.slice()) if (m.eaten || (!c.sees(m, m.r * 1.3) && (m.k < kf + 2 || dist(m, P.c) > m.r * 40))) this.giants.splice(this.giants.indexOf(m), 1); if (this.giants.length < GIANTS) this.giant(G); }
     if ((this.mt = (this.mt || 0) - dt) > 0) return; this.mt = 0.4;
     for (const m of this.marks.slice()) { const seen = c.sees(m, m.r * 0.8); m.lost = seen ? 0 : m.lost + 0.4; if (m.eaten || m.k < kf - 4.5 || (!seen && (m.k < kf - 2.6 || (m.lost > 10 && dist(m, c.pos) - m.r > Math.max(P.D * 5, m.r * 12))))) this.drop(m); }
@@ -486,7 +397,7 @@ class Balls {
     for (let z = -rc; z <= rc; z++) for (let y = -rc; y <= rc; y++) for (let x = -rc; x <= rc; x++) {
       if (x * x + y * y + z * z > R2 || !ballAt(j, bx + x, by + y, bz + z) || this.taken.has(j, B.key)) continue;
       let it = old && old.map.get(B.key);
-      if (!it) it = { x: B.x, y: B.y, z: B.z, r: B.r, u: B.u, seed: B.seed, key: B.key, cx: B.cx, cy: B.cy, cz: B.cz, look: lookOf(j, B.seed), p: V() };
+      if (!it) it = { x: B.x, y: B.y, z: B.z, r: B.r, u: B.u, seed: B.seed, key: B.key, cx: B.cx, cy: B.cy, cz: B.cz, p: V() };
       items.push(it);
     }
     l = { bx, by, bz, v, rc, items, map: new Map(items.map(i => [i.key, i])) }; this.lists.set(j, l);
@@ -494,8 +405,8 @@ class Balls {
   }
   spawn(p, r, o = {}) {
     const k = Math.floor(rungOf(r)), seed = o.seed === undefined ? Math.random() : o.seed;
-    const e = Object.assign({ id: uid++, x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, lx: 0, ly: 0, lz: 0, r, rs: r, vol: r ** 3, k, seed, look: lookOf(k, seed), q: qaxis(Quat(), 0, 1, 0, seed * 6), dir: unit(V()), want: V(0, 0, -1), think: rnd(0.3), mood: 'roam',
-      skill: rnd(0.72, 0.95), hot: rnd(0.2, 1), dash: 0, warnT: 0, tired: 0, morph: 1, name: this.names[7 + Math.floor(seed * (this.names.length - 7))], j: null, key: 0 }, o);
+    const e = Object.assign({ id: uid++, x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, lx: 0, ly: 0, lz: 0, r, rs: r, vol: r ** 3, k, seed, dir: unit(V()), want: V(0, 0, -1), think: rnd(0.3), mood: 'roam',
+      skill: rnd(0.72, 0.95), hot: rnd(0.2, 1), dash: 0, warnT: 0, tired: 0, name: this.names[7 + Math.floor(seed * (this.names.length - 7))], j: null, key: 0 }, o);
     cp(e.want, e.dir); this.awake.push(e); return e;
   }
   sleep(i, cam) {                                       // back to the lattice, but only once its home spot is out of sight
@@ -510,17 +421,17 @@ class Balls {
     this.phase = ((this.phase || 0) + 1) & 3;
     for (let i = A.length - 1; i >= 0; i--) {
       const e = A[i]; if (!e) continue; if (e.still) { if (dist(e, C) - e.r > D * 8) { e.mark.e = null; A.splice(i, 1); } continue; }
-      if (e.warnT > 0) e.warnT -= dt; else if (e.dash > 0 && (e.dash -= dt) <= 0) { e.tired = 7; this.rest(G); e.think = 0; } if (e.tired > 0) e.tired -= dt; e.morph = Math.min(1, e.morph + dt / 1.4);
+      if (e.warnT > 0) e.warnT -= dt; else if (e.dash > 0 && (e.dash -= dt) <= 0) { e.tired = 7; this.rest(G); e.think = 0; } if (e.tired > 0) e.tired -= dt;
       if ((e.think -= dt) <= 0) { e.think = rnd(0.22, 0.42); this.plan(e, G); }
       const tr = 1 - Math.exp(-dt * 3.2);
       e.dir.x += (e.want.x - e.dir.x) * tr; e.dir.y += (e.want.y - e.dir.y) * tr; e.dir.z += (e.want.z - e.dir.z) * tr; if (len(e.dir) < 1e-3) unit(e.dir);
       const l = len(e.dir), s = V0 * (e.mood === 'charge' ? (e.warnT > 0 ? 0.1 : 1.32) : e.mood === 'come' ? e.pace : clamp((e.r / P.r) ** -0.22, 0.45, 1.1) * e.skill * (e.mood === 'flee' ? 0.70 : e.mood === 'hunt' ? 1.0 : 0.62)) / Math.max(l, 0.35);
       e.vx = e.dir.x * s + e.lx; e.vy = e.dir.y * s + e.ly; e.vz = e.dir.z * s + e.lz;
       const dk = Math.exp(-dt * 2.4); e.lx *= dk; e.ly *= dk; e.lz *= dk;
-      e.x += e.vx * dt; e.y += e.vy * dt; e.z += e.vz * dt; roll(e, dt, e.look);
+      e.x += e.vx * dt; e.y += e.vy * dt; e.z += e.vz * dt;
       if (((e.id & 3) === this.phase)) this.graze(e);
       e.r = Math.cbrt(e.vol); e.rs += (e.r - e.rs) * (1 - Math.exp(-dt * 5));
-      const k = Math.floor(rungOf(e.rs)); if (k !== e.k) { e.k = k; reskin(e, k); }
+      const k = Math.floor(rungOf(e.rs)); e.k = k;
       for (const g of this.solids) push(e, g, e.r); for (const m of this.marks) if (m.e) push(e, m, e.r);
       const d = dist(e, C), px = e.r / Math.max(dist(e, cam.pos), 1e-9) * cam.f;
       const so = stature(e); if ((e.lost > 5 && e.mood !== 'charge' && !cam.sees(e, e.r * 1.2)) || so - P.level < -3.1 || (d > this.far(e, P) && (px < 1.2 || !cam.sees(e, e.r)))) this.sleep(i, cam);
@@ -546,14 +457,14 @@ class Balls {
         if (this.awake.length > 170 || !ballAt(j, x, y, z) || this.taken.has(j, B.key)) continue;
         drift(T0, B, j, this.clock(j)); if (dist(T0, C) > R || B.r > P.r * NOTICE) continue;
         const e = this.spawn(T0, B.r, { seed: B.seed, j, r0: B.r, key: B.key, cell: { x, y, z } });
-        this.taken.add(j, B.key, x, y, z, undefined); const t = this.clock(j); qaxis(e.q, 0.2, 0.96, 0.2, B.seed * 6.28 + t * 0.12); const w = 0.16 + 0.16 * B.seed; norm(set(e.dir, Math.cos(w * t + B.seed * 6.2831853), 0.4 * Math.cos(w * 0.7 * t + B.u * 6.2831853), -Math.sin(w * t + B.u * 6.2831853))); cp(e.want, e.dir);
+        this.taken.add(j, B.key, x, y, z, undefined); const t = this.clock(j); const w = 0.16 + 0.16 * B.seed; norm(set(e.dir, Math.cos(w * t + B.seed * 6.2831853), 0.4 * Math.cos(w * 0.7 * t + B.u * 6.2831853), -Math.sin(w * t + B.u * 6.2831853))); cp(e.want, e.dir);
       }
     }
     for (let j = k + 3; j <= k + ABOVE; j++) for (const it of this.list(j, G.cam.pos, G.cam.rc(j))) {   // giants: too big to notice you, solid to the touch
       if (it.r <= P.r * NOTICE) continue; drift(it.p, it, j, this.clock(j)); const s = dist(it.p, C) - it.r; if (s < P.D * 8 && s > -it.r * 0.05) this.solids.push({ x: it.p.x, y: it.p.y, z: it.p.z, r: it.r });
     }
-    for (const m of this.marks) if (!m.eaten && !m.e) { const s = dist(m, C) - m.r; if (m.r > P.r * NOTICE) { if (s < P.D * 8) this.solids.push(m); } else if (s < P.D * 7) m.e = this.spawn(m, m.r, { seed: m.look.seed, name: m.name, still: true, mark: m, look: m.look, q: m.q }); }
-    for (const m of this.giants) { const s = dist(m, C) - m.r; if (m.r > P.r * NOTICE) { if (s < P.D * 8) this.solids.push(m); } else if (s < P.D * 7) { const e = this.spawn(m, m.r, { seed: m.look.seed, look: m.look, giant: m.seed }); cp4(e.q, m.q); m.eaten = true; } }     // big enough to be noticed now: it wakes up as an ordinary ball
+    for (const m of this.marks) if (!m.eaten && !m.e) { const s = dist(m, C) - m.r; if (m.r > P.r * NOTICE) { if (s < P.D * 8) this.solids.push(m); } else if (s < P.D * 7) m.e = this.spawn(m, m.r, { seed: m.seed, name: m.name, still: true, mark: m }); }
+    for (const m of this.giants) { const s = dist(m, C) - m.r; if (m.r > P.r * NOTICE) { if (s < P.D * 8) this.solids.push(m); } else if (s < P.D * 7) { this.spawn(m, m.r, { seed: m.seed, giant: m.seed }); m.eaten = true; } }     // big enough to be noticed now: it wakes up as an ordinary ball
     if (this.giants.some(m => m.eaten)) this.giants = this.giants.filter(m => !m.eaten);
     const h = this.fixed[0]; if (h && !h.eaten && P.r < h.r * EAT && len(C) - h.r < P.D * 8) this.solids.push(h);
   }
@@ -621,19 +532,13 @@ class Balls {
       const a = A[i], b = A[k], dx = a.x - b.x, R = a.r + b.r; if (dx > R || dx < -R || a.still || b.still) continue;
       const dy = a.y - b.y, dz = a.z - b.z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > R * R) continue;
       const big = a.r > b.r ? a : b, sm = big === a ? b : a;
-      if (big.r > sm.r * EAT && Math.sqrt(d2) < big.r + sm.r * 0.3) { big.vol += sm.vol * 0.8; G.fx.gulp(sm, big, sm.r, sm.look.a, 5); this.kill(sm); if (sm === a) { i--; break; } k--; }
+      if (big.r > sm.r * EAT && Math.sqrt(d2) < big.r + sm.r * 0.3) { big.vol += sm.vol * 0.8; G.fx.gulp(sm, big, sm.r, 5); this.kill(sm); if (sm === a) { i--; break; } k--; }
     }
   }
 }
-const cp4 = (o, a) => { o.x = a.x; o.y = a.y; o.z = a.z; o.w = a.w; };
 const to3 = (o, a, b) => set(o, b.x - a.x, b.y - a.y, b.z - a.z);
 function push(e, g, r) { const dx = e.x - g.x, dy = e.y - g.y, dz = e.z - g.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), m = g.r + r; if (d >= m || d === 0) return false; const s = m / d; e.x = g.x + dx * s; e.y = g.y + dy * s; e.z = g.z + dz * s; return true; }
-function roll(e, dt, look) {                     // balls roll the way they travel, so motion reads on the surface itself, but slowly: a fast spin in the middle of the screen is tiring. Galaxies and the like do not roll
-  if (look.mode > 3) return;
-  const ax = e.vz, az = -e.vx, l = Math.sqrt(ax * ax + az * az); if (l < 1e-9) return;
-  qmul(e.q, qaxis(Q0, ax / l, 0, az / l, Math.min(0.12, l / e.r * dt * 0.11)), e.q);
-}
-return { B, BALL_N, Balls, DRIFT, ballAt, ballSalt, drift, lone, outside, push, roll, stature, zone };
+return { B, BALL_N, Balls, DRIFT, ballAt, ballSalt, drift, lone, outside, push, stature, zone };
 })();
 // ---- player.js
 const { FAST, GROW, Player } = (() => {
@@ -649,8 +554,8 @@ class Player {
   constructor() { this.c = V(); this.v = V(); this.name = ''; this.reset(V(), 1.05); }
   reset(p, r) {
     this.seed = Math.random(); cp(this.c, p); set(this.v, 0, 0, 0); this.pending = 0; this.flow = 0; this.pace = 0; this.tank = 1; this.dry = false; this.boosting = false; this.grow = null; this.fast = null; this.eatenN = 0; this.orbs = 0; this.fo = this.fb = 0;
-    this.b = { x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, vol: r ** 3, r, rs: r, q: Quat() };
-    this.measure(); this.settle(); this.k = Math.floor(this.kf); this.best = this.k + TURN * EPO.n; this.look = lookOf(this.k, this.seed); this.morph = 1;
+    this.b = { x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, vol: r ** 3, r, rs: r };
+    this.measure(); this.settle(); this.k = Math.floor(this.kf); this.best = this.k + TURN * EPO.n;
   }
   measure() { const b = this.b; this.vol = b.vol; this.r = b.r = Math.cbrt(b.vol); this.kf = Math.log2(this.r); set(this.c, b.x, b.y, b.z); }
   // The camera distance follows your size, and only your size, through two soft stages. It never starts, stops or changes
@@ -671,15 +576,14 @@ class Player {
     this.v.x += (dir.x * s - this.v.x) * k; this.v.y += (dir.y * s - this.v.y) * k; this.v.z += (dir.z * s - this.v.z) * k;
     // growth is a current, not a string of bites: what you eat fills a pool, counted in sizes, and the pool drains into you at a rate that itself changes smoothly
     this.flow += (this.pending * 0.6 - this.flow) * (1 - Math.exp(-dt * 2.4)); { const g = clamp(Math.min(this.flow, 0.36) * dt, 0, this.pending); this.pending -= g; b.vol *= 8 ** g; }
-    b.vx = this.v.x; b.vy = this.v.y; b.vz = this.v.z; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; roll(b, dt, this.look);
+    b.vx = this.v.x; b.vy = this.v.y; b.vz = this.v.z; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
     for (const g of G.balls.solids) push(b, g, b.r); for (const e of G.balls.awake) if (e.still && b.r <= e.r * EAT) push(b, e, b.r);     // a landmark is solid ground until you outgrow it
-    this.measure(); b.rs += (b.r - b.rs) * (1 - Math.exp(-dt * 9)); this.morph = Math.min(1, this.morph + dt / 1.4);
-    if (this.look.mode > 3) { const c = G.cam; norm(set(T, c.u.x * 0.72 - c.f.x * 0.62 + c.rt.x * 0.3, c.u.y * 0.72 - c.f.y * 0.62 + c.rt.y * 0.3, c.u.z * 0.72 - c.f.z * 0.62 + c.rt.z * 0.3)); pose(b.q, this.seed, T, 1 - Math.exp(-dt * 1.2)); }     // a galaxy does not roll: it keeps its good side to you
+    this.measure(); b.rs += (b.r - b.rs) * (1 - Math.exp(-dt * 9));
     if (G.state === 'play') { this.feed(G); this.hunt(G); }
     this.size(dt);
     const f = Math.floor(this.kf);
-    if (f > this.k && G.state === 'play') { this.k = f; reskin(this, f); G.onRung(f); this.best = Math.max(this.best, f + TURN * EPO.n); }
-    else if (f < this.k && this.kf < this.k - 0.15) { this.k = f; reskin(this, f); }
+    if (f > this.k && G.state === 'play') { this.k = f; G.onRung(f); this.best = Math.max(this.best, f + TURN * EPO.n); }
+    else if (f < this.k && this.kf < this.k - 0.15) this.k = f;
   }
   feed(G) {                                             // every orb inside your reach starts to fall; one you are already touching counts at once
     const b = this.b, p = pull(this.kf);
@@ -694,9 +598,9 @@ class Player {
     const A = G.balls.awake, b = this.b;
     for (let i = A.length - 1; i >= 0; i--) {
       const e = A[i]; if (!e) continue; const d = dist(e, b); if (d > b.r + e.r) continue;
-      if (b.r > e.r * EAT) { if (d < b.r + e.r * 0.8) { this.gain(e.r / b.r); G.fx.swallow(e, b); G.fx.gulp(e, b, e.r, e.look.a, 9); G.onEat(e); G.balls.kill(e); } }
+      if (b.r > e.r * EAT) { if (d < b.r + e.r * 0.8) { this.gain(e.r / b.r); G.fx.swallow(e, b); G.fx.gulp(e, b, e.r, 9); G.onEat(e); G.balls.kill(e); } }
       else if (e.still) continue; else if (e.r > b.r * EAT && (G.time < G.shield || (e.rival && G.time < TRUCE))) push(b, e, b.r);     // while you are protected, or a rival during the truce: you bounce off
-      else if (e.r > b.r * EAT && e.r < b.r * NOTICE && G.time > G.shield && d < e.r) { e.vol += b.vol; G.fx.gulp(b, e, b.r, this.look.a, 14); G.onDeath(e); return; }
+      else if (e.r > b.r * EAT && e.r < b.r * NOTICE && G.time > G.shield && d < e.r) { e.vol += b.vol; G.fx.gulp(b, e, b.r, 14); G.onDeath(e); return; }
     }
     for (const m of G.balls.fixed) if (!m.eaten && this.r > m.r * EAT && dist(m, b) < this.r + m.r * 0.35) { m.eaten = true; this.gain(m.r / this.r); G.onEat(m); }
   }
@@ -704,17 +608,18 @@ class Player {
 return { FAST, GROW, Player };
 })();
 // ---- shaders.js
-const { auraFS, ballFS, ballVS, dotFS, dotVS, downFS, endFS, fullVS, holeFS, holeVS, mistFS, mistVS, orbFS, orbVS, skyFS, sparkFS, sparkVS, starFS, starVS, upFS, volFS } = (() => {
-// Every shader, hand-written GLSL ES 3.00. Distances inside shaders are in units of the current camera distance.
+const { ballFS, ballVS, dotFS, dotVS, edgeFS, endFS, fullVS, mistFS, mistVS, orbFS, orbVS, skyFS, sparkFS, sparkVS, starFS, starVS } = (() => {
+// Every shader, hand-written GLSL ES 3.00. The whole picture is one number per pixel: black, white and the greys between.
+// Distances inside shaders are in units of the current camera distance.
 
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler3D;
 `;
 const DEPTH = `
-const float ZN = 1e-3, ZR = 1.0/46.0;                 // logarithmic depth: 46 doublings, from a pebble at the lens to beyond the galaxy
+const float HZ = ${HAZE.toFixed(4)}, ZN = 1e-3, ZR = 1.0/46.0;                 // logarithmic depth: 46 doublings, from a pebble at the lens to beyond the galaxy
 float zlog(float w) { return clamp(log2(max(w, ZN) / ZN) * ZR, 0.0, 1.0); }
 float fog(float w) { return ${FOG[0].toFixed(3)} * (1.0 - exp(-max(0.0, log2(max(w, ZN)) - ${FOG[1].toFixed(3)}) / ${FOG[2].toFixed(3)})); }     // see scale.js
-vec3 veil(vec3 c, float w) { return c * mix(1.0, 0.40, smoothstep(2.5, 10.0, log2(max(w, 1.0)))); }     // colour of the haze: blue at first, then darker, until the very far is only a shape against the night
+float veil(float w) { return HZ * mix(1.0, 0.55, smoothstep(2.5, 10.0, log2(max(w, 1.0)))); }     // shade of the haze: grey, and darker for the very far, until it is only a shape against the night
 `;
 const HASH = `
 uvec3 pcg3(uvec3 v) { v = v * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
@@ -732,22 +637,11 @@ float galaxy(vec3 p) {
   return min(1.0, disc + exp(-(r * r + p.y * p.y * 2.2) / 0.012));
 }
 `;
-const NOISE = `
-float h13(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-vec3 h33(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
-float vn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(h13(i), h13(i + vec3(1,0,0)), f.x), mix(h13(i + vec3(0,1,0)), h13(i + vec3(1,1,0)), f.x), f.y), mix(mix(h13(i + vec3(0,0,1)), h13(i + vec3(1,0,1)), f.x), mix(h13(i + vec3(0,1,1)), h13(i + vec3(1,1,1)), f.x), f.y), f.z); }
-vec4 nd(vec3 x) {                                       // value noise and its slope
-  vec3 i = floor(x), w = fract(x), u = w * w * (3.0 - 2.0 * w), du = 6.0 * w * (1.0 - w);
-  float a = h13(i), b = h13(i + vec3(1,0,0)), c = h13(i + vec3(0,1,0)), d = h13(i + vec3(1,1,0)), e = h13(i + vec3(0,0,1)), f = h13(i + vec3(1,0,1)), g = h13(i + vec3(0,1,1)), h = h13(i + vec3(1,1,1));
-  float k1 = b - a, k2 = c - a, k3 = e - a, k4 = a - b - c + d, k5 = a - c - e + g, k6 = a - b - e + f, k7 = -a + b + c - d + e - f - g + h;
-  return vec4(a + k1*u.x + k2*u.y + k3*u.z + k4*u.x*u.y + k5*u.y*u.z + k6*u.z*u.x + k7*u.x*u.y*u.z, du * vec3(k1 + k4*u.y + k6*u.z + k7*u.y*u.z, k2 + k5*u.z + k4*u.x + k7*u.z*u.x, k3 + k6*u.x + k5*u.y + k7*u.x*u.y));
-}
-float fbm(vec3 p, int n) { float s = 0.0, a = 0.5; for (int i = 0; i < n; i++) { s += a * vn(p); p = p * 2.03 + 17.7; a *= 0.5; } return s; }
-vec4 fbd(vec3 p, int n) { vec4 s = vec4(0); float a = 0.5, f = 1.0; for (int i = 0; i < n; i++) { vec4 v = nd(p * f + float(i) * 13.1); s += vec4(a * v.x, a * f * v.yzw); a *= 0.5; f *= 2.03; } return s; }
-`;
 
-const AXIS = `vec3 axis(float s) { float a = s * 57.0, z = fract(s * 23.7) * 2.0 - 1.0, k = sqrt(max(0.0, 1.0 - z * z)); return vec3(k * cos(a), z, k * sin(a)); }     // axis of a disc, from its seed (axisOf() in looks.js)`;
+// What a ball is to you, told by its shade alone (the same rule as tone() in scale.js). x: how light it is, y: how much light catches its edge
+const TONE = `
+vec2 tone(float k) { float up = smoothstep(-0.14, 0.14, k), big = smoothstep(${(Math.log2(NOTICE) - 0.3).toFixed(3)}, ${(Math.log2(NOTICE) + 0.3).toFixed(3)}, k); return vec2(mix(mix(${SHADE[0].toFixed(3)}, ${SHADE[1].toFixed(3)}, up), ${SHADE[2].toFixed(3)}, big), up * (1.0 - 0.8 * big)); }
+`;
 
 // ---------- lattices, drawn from nothing but the vertex index ----------
 const LATTICE = HASH + GAL + DEPTH + `
@@ -759,11 +653,10 @@ bool place(vec3 v) { float w = -v.z; if (w < ZN) { gl_Position = vec4(2, 2, 2, 1
 `;
 const orbVS = HEAD + LATTICE + `
 uniform float uPeak, uPick, uNear, uTime, uDust;
-flat out vec3 vC; flat out vec4 vK; flat out int vKind;  // vK: star-ness, intensity, sprite radius / orb radius, sprite radius in px
-const vec3 PAL[8] = vec3[8](vec3(.08,.55,1), vec3(.10,.95,.55), vec3(1,.20,.55), vec3(1,.62,.08), vec3(.50,.26,1), vec3(1,.28,.14), vec3(.42,.95,.14), vec3(.55,.80,1));
+flat out vec4 vK; flat out int vKind;  // vK: star-ness, intensity, sprite radius / orb radius, sprite radius in px
 void main() {
   int i = gl_VertexID; ivec3 o = ivec3(i % uN, (i / uN) % uN, i / (uN * uN)); uvec3 c = uBase + uvec3(o), h = pcg3(c + uvec3(uSalt, 0u, 0u));
-  gl_Position = vec4(2, 2, 2, 1); gl_PointSize = 0.0; vC = vec3(0); vK = vec4(0); vKind = -1;
+  gl_Position = vec4(2, 2, 2, 1); gl_PointSize = 0.0; vK = vec4(0); vKind = -1;
   float pres = float(h.x & 65535u) * I16; if (pres >= uPeak) return;
   vec3 rel = (uOrg + vec3(o) + 0.5 + (vec3(h >> 16u) * I16 - 0.5) * 0.84); float dc = length(rel); if (dc > uReach) return;
   float rich = ground(c, uPs), dens = uPeak * mix(uDust, 1.0, rich); if (uSpiral) dens *= clamp(0.7 + 2.4 * galaxy(uGo + (vec3(o) + 0.5) * uGl), 0.0, 1.0);
@@ -772,8 +665,8 @@ void main() {
   vec3 v = uView * (rel * uL); if (!place(v)) return;
   float w = -v.z, ripe = 1.0 - smoothstep(0.25, 0.95, uJk), near = smoothstep(uNear * 0.3, uNear, w), r = 0.04 * uL * mix(0.25, 1.0, near), px = r / w * uPx;  // 0.04 = orb radius / spacing; orbs shrink away before the lens
   float t = float(h.z & 65535u) * I16; float q = t / uPick; vKind = q >= 1.0 || ripe <= 0.02 ? -1 : q < 0.34 ? 0 : q < 0.47 ? 1 : q < 0.53 ? 2 : q < 0.80 ? 3 : q < 0.94 ? 4 : 5;
-  float meal = smoothstep(-1.5, -0.8, uJk) * (1.0 - smoothstep(0.3, 1.2, uJk)), hue = float(h.y & 65535u) * I16; vC = mix(PAL[int(min(7.0, hue * 8.0))], vec3(0.62, 1.0, 0.72), 0.55 * rich * meal);
-  float lum = 0.5 + 2.2 * pow(fract(hue * 113.7), 4.0), edge = 1.0 - smoothstep(0.55, 1.0, dc / uReach), deep = fog(w), close = smoothstep(1.0, 14.0, px) * near; vC = mix(vC, vec3(0.30, 0.46, 0.95), deep * 0.65);
+  float meal = smoothstep(-1.5, -0.8, uJk) * (1.0 - smoothstep(0.3, 1.2, uJk)), hue = float(h.y & 65535u) * I16;
+  float lum = 0.5 + 2.2 * pow(fract(hue * 113.7), 4.0), edge = 1.0 - smoothstep(0.55, 1.0, dc / uReach), deep = fog(w), close = smoothstep(1.0, 14.0, px) * near;
   bool pick = vKind >= 0; float disc = pick ? min(px, 4.6) : 0.0, star = pick ? 1.0 - smoothstep(1.2, 2.8, disc) : 1.0, sp = pick ? 1.2 : mix(0.72, 1.65, close) * (1.0 + 0.3 * rich * meal);   // orbs are pixels of light; only power-ups have a body
   float flux = clamp(pow(px * 0.8, 0.6), 0.10, 1.0) * mix(0.62, mix(0.9, 1.7, rich), meal);
   float I = mix(1.0, lum * flux * (0.9 + 0.1 * sin(uTime * (1.0 + hue * 3.0) + hue * 90.0)), star);
@@ -791,33 +684,26 @@ void main() {                                           // aC: centre from the c
   if (w < 1e-3) { vP = vec3(q / uF, -1.0); gl_Position = vec4(q, 2.0 * zlog(d) - 1.0, 1); return; } gl_Position = vec4(vP.xy * uF, (2.0 * zlog(d) - 1.0) * w, w);
 }`;
 const mistFS = HEAD + `
-flat in vec4 c, k; in vec3 vP; uniform mat3 uView; uniform sampler3D uNoise; uniform float uTime; out vec4 o;
-void main() {
+flat in vec4 c, k; in vec3 vP; uniform mat3 uView; out vec4 o;
+void main() {                                           // a soft round patch of light, as bright as the stretch of it you look through
   vec3 u = normalize(vP) * uView, p = c.xyz / c.w; float b = dot(u, p), q = 1.0 - (dot(p, p) - b * b); if (q <= 0.0) discard;
-  float h = sqrt(q), t0 = max(b - h, 0.0), t1 = b + h; if (t1 <= 0.0) discard; vec3 m = u * mix(t0, t1, 0.5) - p; float s = k.x * 37.0;
-  float n = texture(uNoise, m * 0.045 + s).r * 0.55 + texture(uNoise, m * 0.10 + s * 1.7).r * 0.30 + texture(uNoise, m * 0.22 + s * 2.3).r * 0.15, len = (t1 - t0) * 0.5;
-  float a = len * smoothstep(0.0, 0.75, q) * (0.35 + 1.5 * smoothstep(0.36, 0.66, n)) * k.y;
-  o = vec4(mix(mix(vec3(0.05, 0.80, 0.50), vec3(0.10, 0.62, 0.95), k.x * k.x), vec3(0.55, 1.0, 0.80), smoothstep(0.5, 0.72, n) * 0.5) * a, 0.0);
+  float h = sqrt(q), t0 = max(b - h, 0.0), t1 = b + h; if (t1 <= 0.0) discard;
+  o = vec4(vec3((t1 - t0) * 0.5 * smoothstep(0.0, 1.0, q) * k.y), 0.0);
 }`;
 const orbFS = HEAD + `
-flat in vec3 vC; flat in vec4 vK; flat in int vKind; uniform sampler2D uIcons; uniform float uTime; out vec4 o;
+flat in vec4 vK; flat in int vKind; uniform sampler2D uIcons; out vec4 o;
 void main() {
-  vec2 q = gl_PointCoord * 2.0 - 1.0; float d = length(q); if (d > 1.0 || vK.y < 0.002) discard;
-  float rr = d * vK.z, aa = max(vK.z / vK.w, 0.02), win = (1.0 - d * d); win *= win;
-  float disc = (1.0 - smoothstep(1.0 - aa, 1.0 + aa * 0.5, rr)) * (1.0 - vK.x), dp = d * vK.w;
-  vec3 base = vC * (0.82 + 0.35 * (1.0 - rr) - 0.25 * smoothstep(0.55, 1.0, rr)); base += 0.35 * exp(-dot(q * vK.z - vec2(-0.32, -0.36), q * vK.z - vec2(-0.32, -0.36)) * 7.0);
-  if (vKind >= 0) { vec2 uv = q * vK.z * 0.5 + 0.5; vec4 ic = texture(uIcons, (vec2(vKind % 3, vKind / 3) + clamp(uv, 0.01, 0.99)) / vec2(3, 2)); base = ic.rgb; disc *= ic.a; }
-  float halo = 0.42 * exp(-max(rr - 1.0, 0.0) * 3.4) * (1.0 - disc) * (1.0 - vK.x) * win;
-  float psf = (exp(-dp * dp * 1.1) + 0.10 * exp(-dp * dp * 0.22)) * win * vK.x;
-  vec3 hc = vKind >= 0 ? (vKind == 0 ? vec3(.3,1,.4) : vKind == 1 ? vec3(1,.4,.8) : vKind == 2 ? vec3(.3,.6,1) : vec3(1,.85,.35)) : vC;
-  o = vec4((base * disc + hc * halo + mix(vC, vec3(0.72, 0.84, 1.0), 0.40) * psf * 1.1) * vK.y, disc * vK.y);
+  vec2 q = gl_PointCoord * 2.0 - 1.0; float d = length(q); if (d > 1.0 || vK.y < 0.002) discard; float win = (1.0 - d * d); win *= win;
+  if (vKind >= 0 && vK.x < 0.99) {                       // a power-up: a white plate with its number on it
+    float rr = d * vK.z, aa = max(vK.z / vK.w, 0.02), disc = (1.0 - smoothstep(1.0 - aa, 1.0 + aa * 0.5, rr)) * (1.0 - vK.x); vec4 ic = texture(uIcons, (vec2(vKind % 3, vKind / 3) + clamp(q * vK.z * 0.5 + 0.5, 0.01, 0.99)) / vec2(3, 2)); disc *= ic.a;
+    float halo = 0.30 * exp(-max(rr - 1.0, 0.0) * 3.4) * (1.0 - disc) * (1.0 - vK.x) * win; o = vec4(vec3(ic.r * disc + halo) * vK.y, disc * vK.y); return; }
+  float dp = d * vK.w, psf = (exp(-dp * dp * 1.1) + 0.10 * exp(-dp * dp * 0.22)) * win; o = vec4(vec3(psf * 1.1 * vK.y), min(0.55 * exp(-dp * dp * 0.45) * win * vK.y, 0.8));     // a point of light with a thin dark edge, so it also shows in front of something white
 }`;
 const dotVS = HEAD + LATTICE + `
-uniform float uPeak, uCap, uLens, uSoft, uMode, uGap; uniform vec3 uCol, uSun, uMe, uHaze; flat out vec4 vC; flat out vec3 vS; flat out float vR;
-${AXIS}
-void main() {
+uniform float uPeak, uCap, uLens, uSoft, uGap, uRel; uniform vec3 uSun, uMe; flat out vec4 vC; flat out vec3 vS; flat out float vR, vZ;
+${TONE}void main() {
   int i = gl_VertexID; ivec3 o = ivec3(i % uN, (i / uN) % uN, i / (uN * uN)); uvec3 c = uBase + uvec3(o), h = pcg3(c + uvec3(uSalt, 0u, 0u));
-  gl_Position = vec4(2, 2, 2, 1); gl_PointSize = 0.0; vC = vec4(0); vS = vec3(0); vR = 1.0;
+  gl_Position = vec4(2, 2, 2, 1); gl_PointSize = 0.0; vC = vec4(0); vS = vec3(0); vR = 1.0; vZ = 0.0;
   float p = uPeak, pres = float(h.y & 65535u) * I16; if (pres >= p) return;
   if (uSpiral) { p *= clamp(0.3 + 2.4 * galaxy(uGo + (vec3(o) + 0.5) * uGl), 0.0, 1.0); if (pres >= p) return; }
   float u = float(h.x & 65535u) * I16, seed = float(h.z & 65535u) * I16, w0 = 0.16 + 0.16 * seed, a = seed * 6.2831853, b = u * 6.2831853;
@@ -827,258 +713,75 @@ void main() {
   vec3 v = uView * (rel * uL); if (!place(v)) return;
   float px = exp2(u) * ${ (1 / BALL_L).toFixed(7) } * uL / length(v) * uPx; if (px > uCap * 1.15) return;       // bigger than this and it is drawn as a real ball; the odd number is 1 / BALL_L
   float far = fog(length(v)), R0 = px * mix(1.0, smoothstep(0.08, 0.95, length(v)), uLens) * (1.0 - smoothstep(0.58, 1.0, dc / uReach)) * ((h.z & 7u) != 0u ? mix(1.0 - smoothstep(2.6, 4.0, min(dc, length(rel - uMe))), 1.0, uSoft) : 1.0) * uW, R = max(R0, 0.9), I = min(1.0, R0 * R0 * 0.9);
-  vC = vec4(mix(uCol * (0.8 + 0.4 * fract(seed * 37.3)), veil(uHaze, length(v)), far), I); vS = uSun; vR = R; gl_PointSize = (R * 2.0 + 2.0) * uDpr;
-  if (uMode > 4.5) { float q = (seed * 6.28 + uTau * 0.12) * 0.5; vec4 r = vec4(vec3(0.2, 0.96, 0.2) * sin(q), cos(q)); vec3 n = axis(seed), t = 2.0 * cross(r.xyz, n); vS = uView * (n + r.w * t + cross(r.xyz, t)); }     // for these the third vector is the axis of the disc
+  vC = vec4(tone(uRel + u), far, I); vZ = veil(length(v)); vS = uSun; vR = R; gl_PointSize = (R * 2.0 + 2.0) * uDpr;
 }`;
 const dotFS = HEAD + `
-flat in vec4 vC; flat in vec3 vS; flat in float vR; uniform float uMode; out vec4 o;
+flat in vec4 vC; flat in vec3 vS; flat in float vR, vZ; out vec4 o;
 void main() {
   vec2 q = (gl_PointCoord * 2.0 - 1.0) * (vR + 1.0) / vR; q.y = -q.y; float d = length(q), a = 1.0 - smoothstep(1.0 - 0.8 / vR, 1.0 + 0.5 / vR, d); if (a < 0.01) discard;
-  if (uMode > 4.5) { float R2 = d * d; if (uMode > 6.5 && uMode < 7.5) { float nz = max(abs(vS.z), 0.16), z = dot(q, vS.xy) / nz; R2 += z * z; } float g = exp(-R2 * 4.0) * 0.55 + exp(-R2 * 26.0) * 0.9; if (uMode > 9.5) g = 0.25 + 0.5 * smoothstep(0.7, 1.0, d); o = vec4(mix(vC.rgb, vec3(1.0, 0.9, 0.75), exp(-R2 * 20.0) * 0.6) * g * a * vC.a, 0.0); return; }
-  vec3 n = vec3(q, sqrt(max(0.0, 1.0 - min(1.0, d * d)))); o = vec4(vC.rgb * (0.42 + 0.75 * clamp(dot(n, vS), 0.0, 1.0)), 1.0) * a * vC.a;
+  vec3 n = vec3(q, sqrt(max(0.0, 1.0 - min(1.0, d * d)))); float l = 0.5 + 0.5 * dot(n, vS), c = vC.x * (0.14 + 0.90 * l * l) + vC.y * 0.40 * pow(1.0 - n.z, 4.0);
+  o = vec4(vec3(mix(c, vZ * (1.0 - 0.75 * vC.y), vC.z * (1.0 - 0.3 * vC.y))), 1.0) * a * vC.w;
 }`;
 
-// ---------- balls: ray-traced spheres, sharp at any size and any distance ----------
+// ---------- balls: ray-traced spheres, sharp at any size and any distance. Plain, smooth and shaded, nothing on them ----------
 const INST = `
-layout(location=0) in vec4 i0; layout(location=1) in vec4 i1; layout(location=2) in vec4 i2; layout(location=3) in vec4 i3; layout(location=4) in vec4 i4; layout(location=5) in vec4 i5; layout(location=6) in vec4 i6;
-// i0 direction to centre + distance, i1 radius, gap to surface, mode, seed, i2 orientation, i3 colour a + rough, i4 colour b + opacity (over 1.5: solid ball, and the rest is how much of its air and rings to draw), i5 colour c + haze, i6 halo colour + ring
+layout(location=0) in vec4 i0; layout(location=1) in vec4 i1; layout(location=2) in vec4 i2;
+// i0 direction to centre + distance, i1 radius, gap to surface, opacity, haze, i2 how light it is, how much its edge catches the light
 uniform mat3 uView; uniform vec2 uF; uniform float uAura;
-flat out vec4 a0, a1, a2, a3, a4, a5, a6; out vec3 vP;
+flat out vec4 a0, a1, a2; out vec3 vP;
 void main() {
-  a0 = i0; a1 = i1; a2 = i2; a3 = i3; a4 = i4; a5 = i5; a6 = i6; a0.xyz = uView * i0.xyz; vP = vec3(0);
-  if (uAura < 0.5 ? i1.z > 4.5 : uAura < 1.5 ? i1.z > 3.5 : i1.z < 3.5) { gl_Position = vec4(2, 2, 2, 1); return; }     // 0 solid balls, 1 their air and rings, 2 everything you can see through
-  vec2 q = vec2((gl_VertexID & 1) == 0 ? -1.0 : 1.0, (gl_VertexID & 2) == 0 ? -1.0 : 1.0); float d = i0.w, r = i1.x * (uAura > 1.5 ? (i1.z < 4.5 ? 2.5 : 1.03) : uAura > 0.5 ? (i6.w > 0.5 ? 2.45 : i1.z > 2.5 ? 2.3 : 1.35) : 1.0);
+  a0 = i0; a1 = i1; a2 = i2; a0.xyz = uView * i0.xyz; vP = vec3(0);
+  vec2 q = vec2((gl_VertexID & 1) == 0 ? -1.0 : 1.0, (gl_VertexID & 2) == 0 ? -1.0 : 1.0); float d = i0.w, r = i1.x * (uAura > 0.5 ? 1.35 : 1.0);
   if (d < r * 1.12) { vP = vec3(q / uF, -1.0); gl_Position = vec4(q, 0.0, 1.0); return; }   // inside or skimming: cover the screen
   float R = r * d / sqrt(d * d - r * r) * 1.03; vec3 c = a0.xyz, x = normalize(abs(c.y) < 0.95 ? cross(vec3(0, 1, 0), c) : cross(vec3(1, 0, 0), c)), y = cross(c, x);
   vP = c * d + (x * q.x + y * q.y) * R; 
   if (vP.z > -ZN * 2.0 || c.z * d + R > -ZN * 4.0) { vP = vec3(q / uF, -1.0); gl_Position = vec4(q, 0.0, 1.0); return; }
   gl_Position = vec4(vP.xy * uF, 0.0, -vP.z);
 }`;
-const QROT = `vec3 unrot(vec4 q, vec3 v) { vec3 t = 2.0 * cross(-q.xyz, v); return v + q.w * t + cross(-q.xyz, t); }
-vec3 qrot(vec4 q, vec3 v) { vec3 t = 2.0 * cross(q.xyz, v); return v + q.w * t + cross(q.xyz, t); }
-`;
 const ballVS = HEAD + DEPTH + INST;
-const ballFS = HEAD + DEPTH + NOISE + QROT + `
-flat in vec4 a0, a1, a2, a3, a4, a5, a6; in vec3 vP; uniform mat3 uView; uniform vec3 uSun, uHaze; uniform vec4 uYou; uniform float uTime, uPx, uDpr; uniform sampler2D uLand; out vec4 o;
-
-void crater(vec3 p, float s, float amt, float seed, inout vec3 g, inout float al) {     // one size of crater: floor, rim, slope
-  vec3 q = p * s + seed * 19.0, b = floor(q - 0.5);
-  for (int i = 0; i < 8; i++) { vec3 c = b + vec3(i & 1, (i >> 1) & 1, (i >> 2) & 1), h = h33(c); vec3 e = q - (c + 0.25 + 0.5 * h); float R = 0.16 + 0.34 * h.x * h.y, d = length(e) / R; if (d > 1.5 || h.z < 0.25) continue;
-    float slope = d < 1.0 ? 2.4 * d * smoothstep(1.0, 0.8, d) : -1.6 * (1.5 - d) * smoothstep(1.0, 1.1, d); g += normalize(e + 1e-5) * slope * amt; al += amt * (d < 0.85 ? -0.16 : d < 1.12 ? 0.22 : 0.10 * (1.5 - d)); }
-}
+const ballFS = HEAD + DEPTH + `
+flat in vec4 a0, a1, a2; in vec3 vP; uniform vec3 uSun; uniform vec4 uYou; uniform float uPx, uDpr; out vec4 o;
 void main() {
-  vec3 u = normalize(vP), c = a0.xyz; float d = a0.w, r = a1.x, h = a1.y, cs = dot(u, c), sn2 = max(0.0, 1.0 - cs * cs); vec3 cr = cross(u, c); sn2 = dot(cr, cr);
+  vec3 u = normalize(vP), c = a0.xyz, L = uSun; float d = a0.w, r = a1.x, h = a1.y, cs = dot(u, c); vec3 cr = cross(u, c); float sn2 = dot(cr, cr);
   float disc = r * r - d * d * sn2, pix = d / (uPx * uDpr), miss = d * sqrt(sn2) - r; if (cs < 0.0 && h > 0.0) discard;
   float cov = 1.0 - smoothstep(-0.5, 0.75, miss / pix); if (cov < 0.004) discard;
   float t = h * (2.0 * r + h) / max(d * cs + sqrt(max(disc, 0.0)), 1e-12); if (h < 0.0) discard;
-  vec3 N = normalize((u * t - c * d) / r), n = unrot(a2, transpose(uView) * N); float seed = a1.w, rough = a3.w, dotv = clamp(-dot(N, u), 0.0, 1.0);
-  float foot = pix / r * (t / d) / max(dotv, 0.15); int det = int(clamp(-log2(max(foot, 1e-6)) - 1.0, 1.0, 6.0));     // only as much detail as the pixels can hold
-  gl_FragDepth = zlog(-u.z * t); vec3 A = a3.rgb, B = a4.rgb, C = a5.rgb, L = uSun, col, em = vec3(0); vec3 g = vec3(0); int mode = int(a1.z + 0.5); vec3 sp = n + seed * 31.7;
-  if (mode == 0) {
-    vec4 f = fbd(sp * 2.1, det), f2 = fbd(sp * 6.0 + 9.0, max(det - 2, 1)); float al = 0.0; g = f.yzw * 0.9 + f2.yzw * 0.32;
-    crater(n, 1.6, 1.0, seed, g, al); if (det > 2) crater(n, 3.7, 0.8, seed + 0.31, g, al); if (det > 3) crater(n, 8.5, 0.55, seed + 0.67, g, al); if (det > 4) crater(n, 19.0, 0.4, seed + 0.91, g, al);
-    float m = smoothstep(0.40, 0.62, f.x + (f2.x - 0.5) * 0.25); col = mix(B, A, m) * (1.0 + al * rough); col = mix(col, C, smoothstep(0.66, 0.80, f2.x + 0.12 * f.x) * 0.55);
-    if (rough < 0.5) { float cap = smoothstep(0.90, 0.95, abs(n.y) + (f2.x - 0.5) * 0.10); col = mix(col, C, cap); col *= 0.85 + 0.3 * f.x; }
-    g *= 0.30 * rough + 0.08;
-  } else if (mode == 1) {
-    vec4 f = fbd(sp * (rough > 1.5 ? 5.0 : 1.7), rough > 1.5 ? min(det, 4) : det); float hgt = f.x; vec3 map = vec3(0); bool real = rough > 1.5;
-    if (real) { map = textureLod(uLand, vec2(atan(n.x, n.z) / 6.2831853 + 0.5, 0.5 - asin(clamp(n.y, -1.0, 1.0)) / 3.14159265), 0.0).rgb; hgt = 0.4875 + (map.r - 0.5) * 0.25 + (f.x - 0.47) * 0.16; }     // the real coastlines, roughened by noise
-    float land = smoothstep(0.475, 0.50, hgt), f2 = fbm(sp * 5.0, real ? clamp(det - 1, 1, 3) : max(det - 1, 1)); g = f.yzw * 0.35 * land;
-    vec3 veg = mix(B, B * vec3(1.7, 1.35, 0.8) + 0.03, smoothstep(0.45, 0.62, f2)); veg = mix(veg, vec3(0.5, 0.45, 0.4), smoothstep(0.62, 0.74, hgt)); if (real) veg = mix(veg, vec3(0.33, 0.215, 0.095) * (0.65 + 0.7 * f2), smoothstep(0.10, 1.0, map.g + (f2 - 0.47) * 1.1) * 0.9); vec3 sea = mix(A * 0.55, A * 1.6 + 0.02, smoothstep(0.36, 0.49, hgt));
-    col = mix(sea, veg, land); col = mix(col, vec3(0.86, 0.92, 0.98), real ? max(smoothstep(0.4, 0.6, map.b + (f2 - 0.47) * 0.3), smoothstep(0.965, 0.985, n.y + (f2 - 0.5) * 0.04)) : smoothstep(0.80, 0.86, abs(n.y) + (f2 - 0.5) * 0.18));
-    vec3 cp = n * (real ? 3.4 : 2.3) + seed * 11.0 + vec3(uTime * 0.012, 0, 0); float cl = fbm(cp + fbm(cp * 1.7, real ? 2 : 3) * 1.4, real ? min(det, 4) : det); cl = real ? smoothstep(0.50, 0.76, cl) * (0.55 + 0.75 * fbm(n * 17.0 + 3.0, min(det, 2))) : smoothstep(0.50, 0.70, cl); col = mix(col, C * 0.95, cl * 0.9); g *= 1.0 - cl;
-    vec3 H = normalize(L - u); em += vec3(1.0, 0.93, 0.8) * pow(max(dot(N, H), 0.0), real ? 190.0 : 60.0) * (1.0 - land) * (1.0 - cl) * (real ? 0.35 : 0.7);
-  } else if (mode == 2) {
-    float ph = seed * 40.0; vec3 q = vec3(n.x, n.y * 2.2, n.z); float w1 = fbm(q * 2.4 + ph + vec3(uTime * 0.01, 0, 0), min(det, 4)) - 0.47, w2 = fbm(vec3(n.x, n.y * 4.0, n.z) * 5.5 + ph + w1 * 3.0, max(det - 1, 1)) - 0.47;
-    float y = n.y + (w1 * 0.10 + w2 * 0.07) * rough, bd = vn(vec3(y * 7.0 + ph, seed, 1.0)) * 0.6 + vn(vec3(y * 17.0 + ph, 4.0, seed)) * 0.4, b2 = vn(vec3(y * 41.0 + ph, 8.0, seed));
-    col = mix(A, B, smoothstep(0.38, 0.66, bd)); col = mix(col, C, smoothstep(0.52, 0.86, vn(vec3(y * 11.0 - ph, 2.0, seed)) + 0.2 * w2) * 0.55); col *= 0.88 + 0.2 * b2 + 0.5 * w2 * rough;
-    float la = -0.32 + 0.3 * fract(seed * 7.7), lo = seed * 6.28; vec3 sc = vec3(cos(lo) * cos(la), sin(la), sin(lo) * cos(la)), e = n - sc; e.y *= 2.1; float s = length(e) / (0.16 + 0.1 * fract(seed * 3.3));
-    if (dot(n, sc) > 0.0) { float sw = vn(vec3(atan(e.y, dot(e, vec3(-sin(lo), 0, cos(lo)))) * 1.3 + s * 6.0, s * 5.0, seed)); col = mix(col, mix(B, C, 0.35 + 0.4 * sw), smoothstep(1.0, 0.75, s) * 0.85 * step(0.35, rough + 0.3 * fract(seed * 9.1))); }
-    col *= mix(0.72, 1.0, smoothstep(1.0, 0.75, abs(n.y)));
-  } else if (mode == 4) { col = vec3(0.0);
-  } else {
-    float T = uTime * 0.05; vec4 f = fbd(sp * 3.2 + vec3(0, T, 0), det); float gr = fbm(sp * 14.0 + f.yzw * 0.35 + T * 2.0, max(det - 1, 1)), big = fbm(sp * 1.1 - T * 0.4, 3), mu = pow(dotv, 0.42);
-    float heat = 0.46 + 0.48 * mu + (gr - 0.47) * 0.75 * (0.5 + rough * 0.5) + (f.x - 0.47) * 0.9 * rough + (big - 0.44) * 0.8 * rough;
-    float spot = smoothstep(0.66, 0.74, f.x + 0.10 * (gr - 0.5)); heat -= spot * 0.42;
-    col = mix(B * 0.75, A, smoothstep(0.12, 0.72, heat)); col = mix(col, C, smoothstep(0.88, 1.5, heat)); col *= (0.42 + 0.66 * heat);
-    col += a6.rgb * pow(1.0 - dotv, 3.0) * 0.55; col /= 1.0 + 0.55 * max(dot(col, vec3(0.3, 0.55, 0.15)) - 0.55, 0.0);     // a white star keeps its face
-  }
-  if (mode < 3) {
-    vec3 gw = uView * qrot(a2, g - n * dot(g, n)), Nb = normalize(N - gw); float ld = dot(N, L), l = clamp(dot(Nb, L), 0.0, 1.0) * smoothstep(-0.12, 0.10, ld), fr = pow(1.0 - dotv, 3.2);
-    float sh = 1.0; if (a6.w > 0.5) { vec3 rn = uView * qrot(a2, vec3(0, 1, 0)); float dn = dot(L, rn), tr = -dot(N, rn) / (abs(dn) < 1e-3 ? 1e-3 : dn); if (tr > 0.0) { float rr = length(N + L * tr); sh = 1.0 - 0.55 * smoothstep(1.3, 1.4, rr) * smoothstep(2.3, 2.2, rr); } }
-    float occ = 0.0; { vec3 w = uYou.xyz - u * t; float R = uYou.w, D = length(w), s = dot(w, L), q = sqrt(max(D * D - s * s, 0.0)), pen = R * 0.3 + max(s, 0.0) * 0.10;     // your own shadow on it, and the dark patch where you are about to touch
-      if (R > 0.0 && length(uYou.xyz - c * d) > R * 0.5) { sh *= 1.0 - 0.75 * smoothstep(R + pen, max(R - pen, 0.0), q) * smoothstep(-R * 0.5, R * 0.5, s) * exp(-max(s, 0.0) * 0.35); occ = clamp(1.5 * max(dot(N, w) / D, 0.0) * R * R / (D * D), 0.0, 0.75); } }
-    vec3 sky = mix(vec3(0.16, 0.19, 0.30), a6.rgb * 0.30, 0.5); col = col * (vec3(1.32, 1.24, 1.12) * l * sh + (sky * (0.55 + 0.45 * N.y) + 0.06) * (1.0 - occ)) * (1.0 - 0.5 * occ) + em * smoothstep(0.0, 0.2, ld);
-    col += a6.rgb * fr * (0.20 + 0.75 * smoothstep(-0.35, 0.6, ld)) * (mode == 0 ? 0.26 : 0.95);
-  }
-  { float f = fog(t) * a5.w; if (mode == 3) col = col * (1.0 - f) * (1.0 - 0.55 * f) + veil(uHaze, t) * f * 0.35; else { col = mix(vec3(dot(col, vec3(0.3, 0.55, 0.15))), col, 1.0 - 0.4 * f); col = mix(col, veil(uHaze, t), f); } }
-  o = vec4(min(col, vec3(12.0)), 1.0) * cov * (a4.w > 1.5 ? 1.0 : a4.w);
+  vec3 N = normalize((u * t - c * d) / r); float dv = clamp(-dot(N, u), 0.0, 1.0); gl_FragDepth = zlog(-u.z * t);
+  float sh = 1.0, occ = 0.0; { vec3 w = uYou.xyz - u * t; float R = uYou.w, D = length(w), s = dot(w, L), q = sqrt(max(D * D - s * s, 0.0)), pen = R * 0.3 + max(s, 0.0) * 0.10;     // your own shadow on it, and the dark patch where you are about to touch
+    if (R > 0.0 && length(uYou.xyz - c * d) > R * 0.5) { sh = 1.0 - 0.75 * smoothstep(R + pen, max(R - pen, 0.0), q) * smoothstep(-R * 0.5, R * 0.5, s) * exp(-max(s, 0.0) * 0.35); occ = clamp(1.5 * max(dot(N, w) / D, 0.0) * R * R / (D * D), 0.0, 0.75); } }
+  float l = 0.5 + 0.5 * dot(N, L), col = a2.x * (0.90 * l * l * sh + (0.12 + 0.05 * N.y) * (1.0 - occ)) * (1.0 - 0.5 * occ);      // soft light from over your shoulder, a little from above
+  col += a2.y * (0.55 * pow(1.0 - dv, 5.0) * (0.25 + 0.75 * l) + 0.055 * pow(max(dot(N, normalize(L - u)), 0.0), 26.0) * sh);       // black balls: light along the edge and a soft sheen, or you would not see them
+  col = mix(col, veil(t) * (1.0 - 0.75 * a2.y), fog(t) * a1.w * (1.0 - 0.3 * a2.y));     // a black ball stays darker than the night behind it, however far
+  o = vec4(vec3(col), 1.0) * cov * a1.z;
 }`;
-const auraFS = HEAD + DEPTH + NOISE + QROT + `
-flat in vec4 a0, a1, a2, a3, a4, a5, a6; in vec3 vP; uniform mat3 uView; uniform vec3 uSun, uHaze; uniform float uTime, uPx, uDpr; out vec4 o;
-void main() {                                           // everything around a ball: air, corona, rings
-  vec3 u = normalize(vP), c = a0.xyz; float d = a0.w, r = a1.x, cs = dot(u, c); vec3 cr = cross(u, c); float b = d * length(cr) / r; int mode = int(a1.z + 0.5); vec4 acc = vec4(0); float z = d, hz = fog(d - r * 0.9) * a5.w;
-  if (cs > 0.0 && b > 0.97) {
-    z = max(d * cs - r, d * 0.02); float x = max(b - 1.0, 0.0); vec3 nr = normalize(u * d * cs - c * d), hc = a6.rgb;
-    if (mode == 3) { vec3 q = unrot(a2, transpose(uView) * nr); float ray = fbm(q * 3.0 + vec3(0, uTime * 0.05, a1.w * 9.0), 3), e = exp(-x * 5.5) * 0.85 + exp(-x * (2.2 + 2.0 * ray)) * 0.42 * (0.4 + 1.3 * ray); acc = vec4(hc * e * smoothstep(1.3, 0.55, x), 0.0); }
-    else { float day = 0.25 + 0.75 * smoothstep(-0.4, 0.6, dot(nr, uSun)); acc = vec4(hc * exp(-x * (mode == 0 ? 26.0 : 15.0)) * smoothstep(0.34, 0.12, x) * day * (mode == 0 ? 0.15 : 0.75), 0.0); }
-    acc *= (mode == 3 ? (1.0 - hz) * (1.0 - 0.55 * hz) : (1.0 - hz) * (1.0 - hz) * 0.8) * smoothstep(0.97, 1.0, b);
-    if (mode != 3) acc.a = 0.62 * smoothstep(5.0, 16.0, r / d * uPx) * (1.0 - hz) * (1.0 - hz) * exp(-x * 7.5) * smoothstep(0.34, 0.16, x) * smoothstep(0.97, 1.0, b);     // what is near stands out dark against what is behind it
-  }
-  if (a6.w > 0.5) {
-    vec3 rn = uView * qrot(a2, vec3(0, 1, 0)); float dn = dot(u, rn), t = dot(c, rn) * d / (abs(dn) < 1e-5 ? 1e-5 : dn);
-    if (t > 0.0) { vec3 p = u * t - c * d; float R = length(p) / r; if (R > 1.28 && R < 2.36) {
-      float s = a1.w * 50.0, fw = max(t / (uPx * uDpr) / r / max(abs(dn), 0.04), 1e-5), fine = 1.0 - smoothstep(0.006, 0.05, fw), k = vn(vec3(R * 9.0, s, 0.0)) * 0.55 + mix(0.22, vn(vec3(R * 34.0, s, 3.0)) * 0.45, fine);
-      float a = smoothstep(1.28, 1.36, R) * smoothstep(2.36, 2.24, R) * (0.35 + 0.75 * k) * (1.0 - 0.85 * smoothstep(0.035, 0.012, abs(R - 1.93)));
-      vec3 q = p / r; float al = dot(q, uSun), sh = al < 0.0 && dot(q, q) - al * al < 1.0 ? 0.12 : 1.0; vec3 rc = mix(a3.rgb, a5.rgb, 0.35 + 0.5 * k) * (0.35 + 0.95 * sh); rc = mix(rc, veil(uHaze, d), hz);
-      a = clamp(a, 0.0, 0.92); acc = vec4(rc * a, a) + acc * (1.0 - a); z = t; } }
-  }
-  acc *= a4.w > 1.5 ? a4.w - 2.0 : a4.w;
-  if (max(acc.a, max(acc.r, max(acc.g, acc.b))) < 0.002) discard; gl_FragDepth = zlog(-u.z * z); o = min(acc, vec4(12.0));
+const edgeFS = HEAD + DEPTH + `
+flat in vec4 a0, a1, a2; in vec3 vP; uniform float uPx, uDpr; out vec4 o;
+void main() {                                           // a dark edge round what is near, so it stands out against what is behind it
+  vec3 u = normalize(vP), c = a0.xyz; float d = a0.w, r = a1.x, cs = dot(u, c), b = d * length(cross(u, c)) / r, x = max(b - 1.0, 0.0), hz = 1.0 - fog(d - r * 0.9) * a1.w; if (cs <= 0.0 || b < 0.97) discard;
+  float a = 0.62 * smoothstep(5.0, 16.0, r / d * uPx) * hz * hz * exp(-x * 7.5) * smoothstep(0.34, 0.16, x) * smoothstep(0.97, 1.0, b) * a1.z; if (a < 0.002) discard; gl_FragDepth = zlog(-u.z * max(d * cs - r, d * 0.02)); o = vec4(0.0, 0.0, 0.0, a);
 }`;
 
-// ---------- everything you can see through: black holes, nebulae, star clusters, galaxies, clusters of galaxies, the cosmic web, a universe ----------
-// All of it is worked out along the line of sight, inside a sphere of radius 1. Space is turned so that y is the axis of the disc.
-const volFS = HEAD + DEPTH + QROT + AXIS + `
-flat in vec4 a0, a1, a2, a3, a4, a5, a6; in vec3 vP; uniform mat3 uView; uniform vec3 uHaze; uniform float uTime, uPx, uDpr; uniform sampler3D uNoise; out vec4 o;
-float n3(vec3 p) { return textureLod(uNoise, p / 64.0, 0.0).r; }
-float f2(vec3 p) { return n3(p) * 0.64 + n3(p * 2.17 + 7.3) * 0.36; }
-float f4(vec3 p) { return n3(p) * 0.50 + n3(p * 2.17 + 7.3) * 0.27 + n3(p * 4.6 + 3.1) * 0.15 + n3(p * 9.7 + 11.7) * 0.08; }
-vec3 h3(float n) { return fract(sin(vec3(n, n + 1.7, n + 4.1) * vec3(12.9898, 78.233, 37.719)) * vec3(4375.85, 2246.12, 3324.71)); }
-vec3 c3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
-float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }     // a dither pattern the eye does not notice
-vec3 A, B, C; float seed, kind, pix;
-
-vec4 galaxy(vec3 m, vec3 v, float t0, float t1, float jit) {
-  bool round = kind > 2.5 && kind < 3.5; float h = round ? 0.6 : kind > 4.5 ? 0.16 : 0.075;
-  if (round) { float q = dot(m, m); vec3 c = mix(A, B, exp(-q * 5.0)); return vec4(c * (exp(-q * 5.2) * 0.62 + exp(-q * 34.0) * 1.3) * (1.0 - smoothstep(0.75, 1.0, q)) * (0.92 + 0.16 * n3(m * 18.0)), 0.25 * exp(-q * 9.0)); }
-  if (abs(v.y) > 1e-4) { float a = (-3.0 * h - m.y) / v.y, b = (3.0 * h - m.y) / v.y; t0 = max(t0, min(a, b)); t1 = min(t1, max(a, b)); } else if (abs(m.y) > 3.0 * h) return vec4(0); if (t1 <= t0) return vec4(0);
-  int N = int(mix(7.0, 18.0, smoothstep(0.03, 0.006, pix))); float dt = (t1 - t0) / float(N), T = 1.0, arms = kind > 1.5 && kind < 2.5 ? 4.0 : 2.0, wind = mix(2.6, 4.4, fract(seed * 7.9)), hand = fract(seed * 3.7) < 0.5 ? -1.0 : 1.0; vec3 sum = vec3(0);
-  for (int i = 0; i < N; i++) {
-    vec3 p = m + v * (t0 + (float(i) + jit) * dt); float R = length(p.xz); if (R > 1.0) continue; float th = hand * atan(p.z, p.x) + uTime * 0.05, g = exp(-p.y * p.y / (h * h * (0.35 + 0.9 * exp(-R * 5.0))));
-    vec3 q = vec3(p.xz * 7.0, seed * 60.0); float n = f2(q), fine = n3(vec3(p.xz * 27.0, seed * 60.0 + p.y * 9.0)), arm, d;
-    if (kind > 4.5) { arm = smoothstep(0.42, 0.75, f2(vec3(p.xz * 3.1, seed * 60.0 + 9.0))); d = exp(-R * R * 3.4) * (0.35 + 1.2 * arm); }     // irregular
-    else if (kind > 3.5) { arm = exp(-pow((R - 0.72) / 0.12, 2.0)); d = arm * 0.95 + exp(-R * R * 26.0); }                                      // ring
-    else { arm = 0.5 + 0.5 * cos(arms * (th - log(R + 0.07) * wind) + (n - 0.5) * 2.4); arm *= arm; d = exp(-R * 2.7) * 1.7 * (0.13 + 1.05 * arm); if (kind > 0.5 && kind < 1.5) { vec2 b = vec2(cos(th), sin(th)) * R; d = d * smoothstep(0.12, 0.34, R) + exp(-pow(b.x / 0.30, 4.0) - pow(b.y / 0.075, 2.0)) * 0.9; } }
-    d *= (0.40 + 1.2 * n) * (1.0 - smoothstep(0.78, 1.0, R)); float core = exp(-dot(p, p) * 55.0) * 2.6 + exp(-dot(p, p) * 14.0) * 0.55, knots = smoothstep(0.60, 0.78, fine) * arm * smoothstep(0.10, 0.25, R);
-    float dust = smoothstep(0.50, 0.72, f2(vec3(p.xz * 12.0, seed * 60.0 + 20.0)) + 0.16 * arm) * exp(-p.y * p.y / (h * h * 0.10)) * smoothstep(0.06, 0.2, R);
-    vec3 c = mix(A, B, exp(-R * 4.6)); c = mix(c, C, knots * 0.65); float sp = pow(n3(vec3(p.xz * 61.0, p.y * 40.0 + 5.0)), 9.0) * 14.0 * smoothstep(0.012, 0.004, pix);
-    sum += T * (c * d * (1.0 + sp + knots * 0.8) + B * core * (kind > 4.5 ? 0.15 : 1.0)) * g * dt; T *= exp(-(dust * 26.0 * d + 0.7 * d) * g * dt);
-  }
-  return vec4(sum * 6.2, (1.0 - T) * 0.8);
-}
-vec4 nebula(vec3 m, vec3 v, float t0, float t1, float jit) {
-  int N = int(mix(8.0, 18.0, smoothstep(0.03, 0.006, pix))); float dt = (t1 - t0) / float(N), T = 1.0; vec3 sum = vec3(0), s = vec3(seed * 60.0, seed * 31.0, 3.0);
-  for (int i = 0; i < N; i++) {
-    vec3 p = m + v * (t0 + (float(i) + jit) * dt); float r2 = dot(p, p); if (r2 > 1.0) continue; vec3 w = p * 2.3 + s; float a = f4(w + 1.6 * n3(w * 0.9 + uTime * 0.02)), k = n3(p * 1.5 + s + 21.0), e = 1.0 - smoothstep(0.35, 1.0, r2);
-    float gas = smoothstep(0.44, 0.74, a) * e, dark = smoothstep(0.52, 0.68, f2(p * 3.4 + s + 40.0)) * e; vec3 c = mix(A, B, smoothstep(0.40, 0.60, k)); c = mix(c, C, exp(-r2 * 9.0) * 0.8 + pow(gas, 3.0) * 0.35);
-    sum += T * c * gas * (0.55 + 1.7 * exp(-r2 * 5.0)) * dt; T *= exp(-(dark * 3.0 + gas * 0.8) * dt);
-  }
-  for (int i = 0; i < 7; i++) { vec3 h = h3(seed * 91.0 + float(i) * 3.3), q = (h - 0.5) * 1.0; float t = dot(q - m, v); vec3 z = m + v * t - q; float d = dot(z, z), w = max(pix * 1.1, 0.006 + 0.010 * h.x); sum += T * mix(vec3(0.7, 0.82, 1.0), C, h.y) * (exp(-d / (w * w)) * 1.4 + 0.05 * exp(-sqrt(d) * 26.0)); }
-  return vec4(sum * 2.3, (1.0 - T) * 0.75);
-}
-vec4 swarm(vec3 m, vec3 v, float b2, float near) {     // a ball of stars: shells of them, one behind the other
-  vec3 sum = B * 0.0 + A * (exp(-b2 * 26.0) * 0.55 + exp(-b2 * 5.0) * 0.20);
-  for (int i = 0; i < 9; i++) { float R = 0.08 + 0.105 * float(i), q = R * R - b2; if (q < 0.0) continue; q = sqrt(q); for (int k = 0; k < 2; k++) { float t = k == 0 ? -q : q; if (t < near) continue;
-    vec3 p = (m + v * t) / R; float s = 5.0 + 1.3 * float(i); vec3 g = p * s + seed * 40.0 + float(i) * 7.7, id = floor(g), h = c3(id), e = (g - id - 0.25 - 0.5 * h) * R / s; e -= v * dot(e, v); float d = dot(e, e), w = max(pix * 0.75, 0.0035 + 0.005 * h.y * h.y), on = min(1.0, (0.0035 + 0.006 * h.y) / w); on *= on;
-    sum += mix(A, h.z > 0.7 ? B : vec3(1.0, 0.95, 0.85), h.x) * exp(-d / (w * w)) * on * (0.9 + 1.6 * h.y * h.y) * exp(-R * 0.9) * 1.6; } }
-  return vec4(sum * (1.0 - smoothstep(0.8, 1.0, b2)), 0.10 * exp(-b2 * 8.0));
-}
-vec4 crowd(vec3 m, vec3 v, float b2, float near) {     // a sphere full of small galaxies in thin hot gas
-  int N = int(kind); vec3 sum = mix(C, A, 0.3) * (exp(-b2 * 4.0) * 0.17 + exp(-b2 * 20.0) * 0.10) * (0.7 + 0.6 * n3(m * 5.0 + seed * 50.0));
-  for (int i = 0; i < N; i++) { vec3 h = h3(seed * 77.0 + float(i) * 5.1), k = h3(seed * 33.0 + float(i) * 2.9 + 50.0); float big = N < 10 ? (i < 2 ? 0.30 - 0.06 * float(i) : 0.10 + 0.07 * k.x) : (i == 0 ? 0.24 : 0.055 + 0.10 * k.x * k.x);
-    vec3 q = (i == 0 && N > 9) ? vec3(0) : normalize(h - 0.5) * (0.22 + 0.58 * k.y) * vec3(1.0, 0.8, 1.0), n = normalize(k - 0.5 + 1e-3); float t = dot(q - m, v); if (t < near) continue; vec3 e = m + v * t - q; if (dot(e, e) > big * big * 1.2) continue;
-    float dn = dot(v, n), z = -dot(e, n) / (abs(dn) < 0.12 ? (dn < 0.0 ? -0.12 : 0.12) : dn); vec3 p = (e + v * z) / big; float R2 = min(dot(p, p), 9.0); vec3 ax = normalize(cross(n, vec3(0.3, 0.9, 0.2))), ay = cross(n, ax); float th = atan(dot(p, ay), dot(p, ax)), R = sqrt(R2), arm = h.z < 0.35 ? 0.6 : 0.25 + 0.75 * pow(0.5 + 0.5 * cos(2.0 * (th - log(R + 0.1) * 3.4)), 1.5);
-    sum += (mix(k.z < 0.55 ? A : B, vec3(1.0, 0.86, 0.66), exp(-R2 * 9.0)) * (exp(-R2 * 4.6) * arm * 0.95 + exp(-R2 * 40.0) * 1.4)) * (1.0 - smoothstep(0.7, 1.0, R2)); }
-  return vec4(sum, 0.05 * exp(-b2 * 6.0));
-}
-vec4 web(vec3 m, vec3 v, float t0, float t1, float jit, float f) {     // threads of galaxies with knots where they meet
-  int N = int(mix(10.0, 22.0, smoothstep(0.03, 0.006, pix))); float dt = (t1 - t0) / float(N); vec3 sum = vec3(0), s = vec3(seed * 60.0, 11.0, seed * 37.0);
-  for (int i = 0; i < N; i++) { vec3 p = m + v * (t0 + (float(i) + jit) * dt); float r2 = dot(p, p); if (r2 > 1.0) continue; vec3 w = p * f + s; w += (vec3(n3(w * 0.8 + 5.0), n3(w * 0.8 + 15.0), n3(w * 0.8 + 25.0)) - 0.5) * 1.6;
-    float a = 1.0 - abs(2.0 * n3(w) - 1.0) * 1.9, b = 1.0 - abs(2.0 * n3(w * 1.07 + 31.0) - 1.0) * 1.9, th = pow(clamp(a, 0.0, 1.0) * clamp(b, 0.0, 1.0), 3.2), kn = smoothstep(0.35, 0.85, th) * smoothstep(0.48, 0.70, n3(w * 1.9 + 3.0)), e = 1.0 - smoothstep(0.7, 1.0, r2), dots = pow(n3(p * 47.0 + s), 6.0) * 6.0;
-    sum += (A * th * (0.9 + dots) + B * kn * 3.2 + C * kn * kn * 2.0 + A * 0.018) * e * dt; }
-  return vec4(sum * 1.9, 0.0);
-}
-void main() {
-  vec3 u = normalize(vP), c = a0.xyz; float d = a0.w, r = a1.x, D = d / r, tc = dot(u, c) * D; vec3 cr = cross(u, c), M = cross(cr, u) * D; float b = D * length(cr), b2 = b * b; int mode = int(a1.z + 0.5); seed = a1.w; kind = a3.w; pix = max(D, 0.02) / (uPx * uDpr); A = a3.rgb; B = a4.rgb; C = a5.rgb;
-  if (tc < 0.0 && D > 1.05) discard; if (mode > 4 && b > 1.0 + pix) discard;                       // M: the point of the line of sight nearest to the centre
-  M = -M; vec3 mo = unrot(a2, transpose(uView) * M), vo = unrot(a2, transpose(uView) * u), n = axis(seed), x = normalize(cross(abs(n.y) < 0.9 ? vec3(0, 1, 0) : vec3(1, 0, 0), n)), y = cross(x, n), m = vec3(dot(mo, x), dot(mo, n), dot(mo, y)), v = vec3(dot(vo, x), dot(vo, n), dot(vo, y));
-  float hh = sqrt(max(0.0, 1.0 - b2)), t0 = max(-hh, -tc), t1 = hh, jit = ign(gl_FragCoord.xy), z = tc; vec4 acc = vec4(0);
-  if (mode == 4) {                                       // black hole: the near side of the disc straight on, the far side bent up over the top and under the bottom
-    float R = 9.0; vec3 p = vec3(0); bool hit = false; float t = -m.y / (abs(v.y) < 1e-4 ? 1e-4 : v.y);
-    if (t < 0.0 && t > -tc) { p = m + v * t; R = length(p.xz); if (R > 1.18 && R < 2.42) { hit = true; z = tc + t; } }
-    if (!hit && b > 1.0) { vec3 w = normalize(v - m / b * (1.05 / b)); t = -m.y / (abs(w.y) < 1e-4 ? 1e-4 : w.y); if (t > 0.0) { p = m + w * t; R = length(p.xz); if (R > 1.18 && R < 2.42) { hit = true; z = tc + min(t, 0.5); } } }
-    if (hit) { float an = atan(p.z, p.x), sw = an + 5.0 / sqrt(R) - uTime * 0.5 / R, q = 0.35 + 1.1 * f2(vec3(cos(sw) * 3.0 + R * 9.0, sin(sw) * 3.0, R * 13.0)), e = smoothstep(1.18, 1.32, R) * smoothstep(2.42, 1.5, R) * q, dop = 1.0 + 0.5 * dot(normalize(vec3(-p.z, 0.0, p.x)), -v); acc = vec4(mix(B, mix(A, C, exp(-(R - 1.2) * 3.0)), exp(-(R - 1.2) * 1.5) * dop) * e * dop * 2.0, clamp(e * 0.9, 0.0, 0.92)); }
-    float w = max(0.022, pix * 1.2), ring = exp(-pow((b - 1.045) / w, 2.0)) * smoothstep(1.0 - pix, 1.0 + pix, b); acc.rgb += C * ring * 0.9 * (1.0 - acc.a) + a6.rgb * exp(-max(b - 1.0, 0.0) * 4.2) * 0.13 * step(1.0, b) * smoothstep(2.4, 1.6, b);
-  } else {
-    if (mode == 5) acc = nebula(m, v, t0, t1, jit); else if (mode == 6) acc = swarm(m, v, b2, -tc); else if (mode == 7) acc = galaxy(m, v, t0, t1, jit); else if (mode == 8) acc = crowd(m, v, b2, -tc);
-    else if (mode == 9) acc = web(m, v, t0, t1, jit, kind < 0.5 ? 2.6 : kind < 1.5 ? 3.4 : 4.6);
-    else { acc = web(m, v, t0, t1, jit, 6.5); vec3 N = normalize(m - v * hh); float sky = f2(N * 9.0 + seed * 50.0); acc.rgb = acc.rgb * 0.75 + mix(A, B, smoothstep(0.35, 0.65, sky)) * (0.05 + 0.55 * pow(b, 7.0)); acc.rgb += vec3(1.0) * exp(-pow(length(M / 1.0 - uMarble(u, c)), 2.0) * 90.0) * 0.55; acc.a = 0.12 + 0.5 * pow(b, 9.0); }
-    float rim = smoothstep(1.0 - max(0.030, 3.0 * pix), 1.0 - pix, b) * (1.0 - smoothstep(1.0 - pix, 1.0 + pix, b)); acc.rgb += a6.rgb * rim * (mode == 10 ? 0.55 : 0.13);     // a thin shell of light: this is where it begins, and how big it really is
-    acc *= 1.0 - smoothstep(1.0 - pix, 1.0 + pix, b);
-  }
-  { float f = fog(max(d - r * 0.9, 0.0)) * a5.w; acc.rgb = mix(acc.rgb, dot(acc.rgb, vec3(0.3, 0.55, 0.15)) * vec3(0.60, 0.82, 1.50), 0.45 * f) * (1.0 - 0.62 * f); acc.a *= 1.0 - 0.5 * f; } acc *= a4.w > 1.5 ? a4.w - 2.0 : a4.w; if (max(acc.a, max(acc.r, max(acc.g, acc.b))) < 0.002) discard;
-  gl_FragDepth = zlog(max(-u.z * z * r, ZN)); o = min(acc, vec4(9.0));
-}`.replace('uMarble(u, c)', 'cross(cross(c, normalize(vec3(-0.45, 0.6, 0.66))), c) * 0.62');     // the highlight that makes it a marble
-
-// ---------- Gargantua: light really bends round it ----------
-const holeVS = HEAD + DEPTH + `
-uniform mat3 uView; uniform vec2 uF; uniform vec4 uC; uniform float uR; out vec3 vP; flat out vec3 vC;
-void main() { vec3 c = uView * uC.xyz; vC = c; float d = uC.w, R = uR * 4.6; vec2 q = vec2((gl_VertexID & 1) == 0 ? -1.0 : 1.0, (gl_VertexID & 2) == 0 ? -1.0 : 1.0);
-  if (d < R * 1.15) { vP = vec3(q / uF, -1.0); gl_Position = vec4(q, 0.0, 1.0); return; }
-  float S = R * d / sqrt(d * d - R * R); vec3 x = normalize(cross(vec3(0, 1, 0.01), c)), y = cross(c, x); if (c.z * d + S * 1.5 > -1e-3) { vP = vec3(q / uF, -1.0); gl_Position = vec4(q, 0.0, 1.0); return; } vP = c * d + (x * q.x + y * q.y) * S; gl_Position = vec4(vP.xy * uF, 0.0, -vP.z); }`;
-const holeFS = HEAD + DEPTH + NOISE + `
-in vec3 vP; flat in vec3 vC; uniform mat3 uView; uniform vec4 uC; uniform float uR, uTime, uGain; out vec4 o;
-void main() {
-  vec3 u = transpose(uView) * normalize(vP), c = uC.xyz; float d = uC.w / uR, b = dot(u, c) * d; vec3 near = u * b - c * d; float m2 = dot(near, near); if (m2 > 21.16) discard; float t0 = b - sqrt(21.16 - m2); vec3 x = u * max(t0, 0.0) - c * d, v = u;
-  if (b < 0.0 && t0 < 0.0 && d > 4.6) discard; vec3 hv = cross(x, v); float h2 = dot(hv, hv), rs = 0.385, alpha = 0.0; vec3 col = vec3(0); vec3 ax = normalize(vec3(0.16, 1.0, 0.10)); float jit = h13(vec3(gl_FragCoord.xy, 1.0)), zhit = 0.0;
-  for (int i = 0; i < 46; i++) {
-    float r = length(x); if (r < rs * 1.02) { alpha = 1.0; break; } if (r > 4.7 && dot(x, v) > 0.0) break;
-    float dt = clamp(0.21 * (r - rs * 0.7), 0.045, 0.62) * (i == 0 ? 0.5 + jit * 0.5 : 1.0); v -= 1.5 * rs * h2 * x / (r * r * r * r * r) * dt; vec3 y = x + v * dt; float s0 = dot(x, ax), s1 = dot(y, ax);
-    if (s0 * s1 < 0.0) { vec3 p = mix(x, y, s0 / (s0 - s1)); float R = length(p); if (R > 1.02 && R < 4.2) {
-      float an = atan(p.z, p.x), sw = an * 2.0 + 9.0 / sqrt(R) - uTime * 0.35 / pow(R, 1.1), n = 0.35 + 0.95 * fbm(vec3(cos(sw) * 1.5 + R * 5.0, sin(sw) * 1.5, R * 7.0), 4), e = smoothstep(1.02, 1.22, R) * smoothstep(4.2, 2.2, R) * n;
-      vec3 orb = normalize(cross(ax, p)); float dop = 1.0 + 0.55 * dot(orb, -normalize(v)); vec3 hot = mix(vec3(1.0, 0.36, 0.10), vec3(1.0, 0.86, 0.62), exp(-(R - 1.0) * 1.1) * dop); float a = clamp(e * 0.9, 0.0, 0.95); col += (1.0 - alpha) * hot * e * dop * dop * 2.2; alpha += (1.0 - alpha) * a; } }
-    x = y; if (alpha > 0.985) break;
-  }
-  float glow = exp(-max(sqrt(m2) - 1.0, 0.0) * 1.05) * smoothstep(4.6, 2.4, sqrt(m2)); col += vec3(1.0, 0.55, 0.25) * glow * 0.20 * (1.0 - alpha); alpha *= uGain; gl_FragDepth = zlog(max(-normalize(vP).z * max(b, 0.01) * uR, ZN)); o = vec4(min(col, vec3(12.0)) * uGain * (1.0 - 0.75 * fog(max(uC.w - uR, 0.0))), alpha);
-}`;
-
-// ---------- the galaxy itself: a real volume you are inside, plus its resolved stars ----------
+// ---------- behind everything: night, a little lighter above than below ----------
 const fullVS = HEAD + `out vec2 vU; void main() { vec2 q = vec2((gl_VertexID & 1) == 0 ? -1.0 : 3.0, (gl_VertexID & 2) == 0 ? -1.0 : 3.0); vU = q * 0.5 + 0.5; gl_Position = vec4(q, 0.0, 1.0); }`;
-const skyFS = HEAD + GAL + NOISE + `
-in vec2 vU; uniform mat3 uView; uniform vec2 uF; uniform vec3 uCam; uniform float uSeed, uOn; out vec4 o;
-void main() {
-  vec3 u = normalize(transpose(uView) * vec3((vU * 2.0 - 1.0) / uF, -1.0)); float b = dot(uCam, u), q = b * b - dot(uCam, uCam) + 1.44, hz = 0.5 + 0.5 * u.y;
-  vec3 base = mix(vec3(0.0045, 0.0050, 0.0125), vec3(0.0085, 0.0060, 0.0170), hz) + vec3(0.010, 0.006, 0.020) * pow(fbm(u * 2.2 + 4.0, 4), 3.0); if (q < 0.0 || uOn < 0.5) { o = vec4(base, 1); return; }
-  float s = sqrt(q), t0 = max(-b - s, 0.0), t1 = -b + s; if (t1 <= 0.0) { o = vec4(base, 1); return; } vec3 sum = vec3(0); float T = 1.0, jit = h13(vec3(gl_FragCoord.xy, uSeed)); const int N = 30; float prev = t0;
-  for (int i = 0; i < N; i++) {
-    float f = (float(i) + jit) / float(N), t = t0 > 0.0 ? mix(t0, t1, f) : t1 * f * f; if (t0 <= 0.0) t = max(t, 0.002); float dt = t - prev; prev = t; vec3 p = uCam + u * t; if (abs(p.y) > 0.26) continue;
-    float g = galaxy(p); if (g < 0.006) continue; float r = length(p.xz), n = fbm(p * vec3(9, 16, 9) + 3.0, 3) * 1.07, fil = fbm(p * vec3(26, 40, 26), 2) * 1.17, arm = 0.5 + 0.5 * cos(2.0 * (atan(p.z, p.x) - log(r + 0.04) * 3.4));
-    float dust = smoothstep(0.46, 0.68, n + 0.10 * arm) * exp(-p.y * p.y / 0.0005) * smoothstep(0.05, 0.16, r); g *= 0.35 + 1.3 * n * n * 2.0;
-    vec3 c = mix(vec3(0.50, 0.62, 1.0), vec3(1.0, 0.72, 0.46), exp(-r * 5.0)); c = mix(c, vec3(1.0, 0.34, 0.52), smoothstep(0.60, 0.74, fil) * arm * smoothstep(0.1, 0.25, r) * 0.7); sum += T * c * g * dt * 1.75; T *= exp(-(g * 1.1 + dust * 14.0 * g) * dt);
-  }
-  sum = max(mix(vec3(dot(sum, vec3(0.33))), sum, 1.5), 0.0); o = vec4(base * T + sum * (0.24 + 0.40 * smoothstep(0.05, 0.7, sum.b + sum.r)), 1.0);
-}`;
+const skyFS = HEAD + `
+in vec2 vU; uniform mat3 uView; uniform vec2 uF; out vec4 o;
+void main() { vec3 u = normalize(transpose(uView) * vec3((vU * 2.0 - 1.0) / uF, -1.0)); o = vec4(vec3(mix(${NIGHT[0].toFixed(4)}, ${NIGHT[1].toFixed(4)}, smoothstep(-0.9, 0.9, u.y))), 1.0); }`;
+// The Milky Way: a spiral of points at true positions, seen from outside
 const starVS = HEAD + DEPTH + `
-layout(location=0) in vec4 p; layout(location=1) in vec4 c; uniform mat3 uView; uniform vec2 uF; uniform vec3 uCam; uniform float uS, uDpr, uNear, uFade; out vec3 vC;
+layout(location=0) in vec4 p; uniform mat3 uView; uniform vec2 uF; uniform vec3 uCam; uniform float uS, uDpr, uNear, uFade; out float vC;
 void main() { vec3 v = uView * (p.xyz - uCam); float d = length(v); if (v.z > -1e-6) { gl_Position = vec4(2, 2, 2, 1); gl_PointSize = 0.0; return; } gl_Position = vec4(v.xy * uF, (2.0 * zlog(-v.z * uS) - 1.0) * -v.z, -v.z);
-  float I = p.w * clamp(0.16 / (d + 0.08), 0.05, 1.5) * smoothstep(uNear, uNear * 4.0, d); vC = c.rgb * I * uFade; gl_PointSize = (1.5 + 1.2 * clamp(I - 0.5, 0.0, 1.0)) * uDpr; }`;
-const starFS = HEAD + `in vec3 vC; out vec4 o; void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; o = vec4(vC * exp(-dot(q, q) * 2.2), 0.0); }`;
+  float I = p.w * clamp(0.16 / (d + 0.08), 0.05, 1.5) * smoothstep(uNear, uNear * 4.0, d); vC = I * uFade; gl_PointSize = (1.5 + 1.2 * clamp(I - 0.5, 0.0, 1.0)) * uDpr; }`;
+const starFS = HEAD + `in float vC; out vec4 o; void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; o = vec4(vec3(vC * exp(-dot(q, q) * 2.2)), 0.0); }`;
 const sparkVS = HEAD + DEPTH + `
 layout(location=0) in vec4 p; layout(location=1) in vec4 c; uniform mat3 uView; uniform vec2 uF; uniform float uPx, uDpr; out vec4 vC; out float vR;
 void main() { vec3 v = uView * p.xyz; float w = -v.z; if (w < 2e-3) { gl_Position = vec4(2, 2, 2, 1); gl_PointSize = 0.0; return; } gl_Position = vec4(v.xy * uF, (2.0 * zlog(w) - 1.0) * w, w); float R = max(p.w / w * uPx, 1.0); vR = R; vC = c; gl_PointSize = min(R * 3.6 * uDpr, 500.0); }`;
 const sparkFS = HEAD + `in vec4 vC; in float vR; out vec4 o; void main() { float d = length(gl_PointCoord * 2.0 - 1.0) * 1.8, k = 1.0 - smoothstep(1.0 - 1.0 / vR, 1.0 + 0.5 / vR, d), h = 0.4 * exp(-max(d - 1.0, 0.0) * 4.0) * (1.0 - smoothstep(1.4, 1.8, d)); o = vec4(vC.rgb * (k + h), k) * vC.a; }`;
 
-// ---------- bloom and finish ----------
-const downFS = HEAD + `in vec2 vU; uniform sampler2D uT; uniform vec2 uP; uniform float uFirst; out vec4 o;
-vec3 s(vec2 d) { vec3 c = texture(uT, vU + d * uP).rgb; if (!(c.r + c.g + c.b < 1e4)) c = vec3(0); return c; }
-void main() { if (uFirst > 0.5) { vec3 c = (s(vec2(-1, -1)) + s(vec2(1, -1)) + s(vec2(-1, 1)) + s(vec2(1, 1))) * 0.25; float l = max(c.r, max(c.g, c.b)); o = vec4(min(c * smoothstep(0.45, 1.5, l), vec3(6)), 1); return; } vec3 c = s(vec2(0)) * 0.25 + (s(vec2(-1, -1)) + s(vec2(1, -1)) + s(vec2(-1, 1)) + s(vec2(1, 1))) * 0.125 + (s(vec2(-2, 0)) + s(vec2(2, 0)) + s(vec2(0, 2)) + s(vec2(0, -2))) * 0.0625; o = vec4(c, 1); }`;
-const upFS = HEAD + `in vec2 vU; uniform sampler2D uT; uniform vec2 uP; uniform float uK; out vec4 o; void main() { vec3 c = vec3(0); for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) c += texture(uT, vU + vec2(x, y) * uP).rgb * float((2 - abs(x)) * (2 - abs(y))); o = vec4(c / 16.0 * uK, 1); }`;
-const endFS = HEAD + `in vec2 vU; uniform sampler2D uT, uB; uniform vec2 uRes; uniform float uTime, uFade, uDim; out vec4 o;
+
+const endFS = HEAD + `in vec2 vU; uniform sampler2D uT; uniform float uTime, uFade, uDim; out vec4 o;
 float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-void main() { vec3 c = texture(uT, vU).rgb; if (!(c.r + c.g + c.b < 1e4)) c = vec3(0); c += texture(uB, vU).rgb * 0.48; vec2 q = vU - 0.5; c *= (1.0 - 0.55 * dot(q, q)) * uDim;
-  c *= 1.08; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, 1.12); c = max(c, 0.0); c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14); c = pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)) * uFade; o = vec4(c + (h(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5) / 160.0, 1); }`;
-return { auraFS, ballFS, ballVS, dotFS, dotVS, downFS, endFS, fullVS, holeFS, holeVS, mistFS, mistVS, orbFS, orbVS, skyFS, sparkFS, sparkVS, starFS, starVS, upFS, volFS };
+void main() { float c = texture(uT, vU).r; if (!(c < 1e4)) c = 0.0; vec2 q = vU - 0.5; c *= (1.0 - 0.45 * dot(q, q)) * uDim; c = c / (1.0 + 0.12 * c * c); c = pow(clamp(c, 0.0, 1.0), 1.0 / 2.2) * uFade; o = vec4(vec3(c + (h(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5) / 170.0), 1.0); }`;
+return { ballFS, ballVS, dotFS, dotVS, edgeFS, endFS, fullVS, mistFS, mistVS, orbFS, orbVS, skyFS, sparkFS, sparkVS, starFS, starVS };
 })();
 // ---- camera.js
 const { Camera, REST, Z_MIN, beside, findStart } = (() => {
@@ -1183,25 +886,24 @@ function findStart(cam, D) {
 return { Camera, REST, Z_MIN, beside, findStart };
 })();
 // ---- fx.js
-const { Fx, orbColor } = (() => {
-// Short-lived sparks: orbs falling in under your gravity, balls being swallowed, and the shock ring when you climb a rung.
+const { Fx } = (() => {
+// Short-lived sparks: orbs falling in under your gravity, balls being swallowed, and what you swallow going down.
 
 
 
-const T = V(), PAL = [[0.08, 0.55, 1], [0.1, 0.95, 0.55], [1, 0.2, 0.55], [1, 0.62, 0.08], [0.5, 0.26, 1], [1, 0.28, 0.14], [0.42, 0.95, 0.14], [0.55, 0.8, 1]];
-const orbColor = h => PAL[Math.min(7, Math.floor(h * 8))];
+const T = V(), LIGHT = 0.75;                         // how light a spark is
 class Fx {
   constructor() { this.a = []; this.m = []; this.f = []; }
   clear() { this.a.length = this.m.length = this.f.length = 0; }
   fold(s, n) { for (const l of [this.a, this.m, this.f]) for (const o of l) for (const k of ['x', 'y', 'z', 'x0', 'y0', 'z0', 'vx', 'vy', 'vz', 'r']) if (o[k]) o[k] *= s; for (const o of this.f) o.j -= n; }     // see Game.fold
-  swallow(e, to) { this.m.push({ x: e.x, y: e.y, z: e.z, r: e.rs, look: e.look, q: e.q, to, t: 0 }); }
-  put(x, y, z, r, c, life, to, vx = 0, vy = 0, vz = 0) { if (this.a.length < 700) this.a.push({ x, y, z, r, c, t: 0, life, to, vx, vy, vz, x0: x, y0: y, z0: z }); }
+  swallow(e, to) { this.m.push({ x: e.x, y: e.y, z: e.z, r: e.rs, to, t: 0 }); }
+  put(x, y, z, r, life, to, vx = 0, vy = 0, vz = 0) { if (this.a.length < 700) this.a.push({ x, y, z, r, c: LIGHT, t: 0, life, to, vx, vy, vz, x0: x, y0: y, z0: z }); }
 // an orb caught by your gravity: it lets go of its place, curves in and speeds up until it hits you. It counts when it lands
   fall(o, p, j) {
     if (this.f.length > 900) return false; const x = o.x - p.x, y = o.y - p.y, z = o.z - p.z; unit(T); let a = y * T.z - z * T.y, b = z * T.x - x * T.z, c = x * T.y - y * T.x; const l = Math.sqrt(a * a + b * b + c * c) + 1e-9;
-    this.f.push({ x: o.x, y: o.y, z: o.z, sx: a / l, sy: b / l, sz: c / l, r: o.kind >= 0 ? o.r * 1.3 : 0, c: o.kind >= 0 ? [1, 1, 1] : orbColor(o.hue), glow: 0.7, t: 0, j, kind: o.kind }); return true;
+    this.f.push({ x: o.x, y: o.y, z: o.z, sx: a / l, sy: b / l, sz: c / l, r: o.kind >= 0 ? o.r * 1.3 : 0, c: o.kind >= 0 ? 1 : LIGHT, glow: 0.7, t: 0, j, kind: o.kind }); return true;
   }
-  gulp(e, p, r, c, n) { for (let i = 0; i < n; i++) { unit(T); this.put(e.x + T.x * r * 0.7, e.y + T.y * r * 0.7, e.z + T.z * r * 0.7, r * rnd(0.12, 0.34), c, rnd(0.3, 0.6), p); } }
+  gulp(e, p, r, n) { for (let i = 0; i < n; i++) { unit(T); this.put(e.x + T.x * r * 0.7, e.y + T.y * r * 0.7, e.z + T.z * r * 0.7, r * rnd(0.12, 0.34), rnd(0.3, 0.6), p); } }
   step(dt, p, land) {
     const F = this.f, R = p.r;
     for (let i = F.length - 1; i >= 0; i--) {
@@ -1218,7 +920,7 @@ class Fx {
     }
   }
 }
-return { Fx, orbColor };
+return { Fx };
 })();
 // ---- render.js
 const { Renderer } = (() => {
@@ -1231,65 +933,61 @@ const { Renderer } = (() => {
 
 
 
-const REACH = 1.15, IS = 28, IMAX = 1500, T = V(), QI = Quat(), HAZE = [0.046, 0.070, 0.165];
-const GLOW = 0.105;                                    // brightness of the feeding grounds
+const REACH = 1.15, IS = 12, IMAX = 1500, T = V();
+const ME = [0.92, 0];                                 // you: the whitest thing there is
+const GLOW = 0.024;                                    // brightness of the feeding grounds
 class Renderer {
   constructor(canvas) {
     const gl = this.gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance' }); if (!gl) throw new Error('This browser does not support WebGL 2.');
     this.canvas = canvas; this.hdr = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'); gl.getExtension('OES_texture_float_linear');
     this.p = {}; const pend = [];
     const prog = (n, vs, fs) => { const p = gl.createProgram(), sh = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([t, src]) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); return s; }); gl.linkProgram(p); pend.push([n, p, sh]); };
-    prog('orb', orbVS, orbFS); prog('dot', dotVS, dotFS); prog('mist', mistVS, mistFS); prog('ball', ballVS, ballFS); prog('aura', ballVS, auraFS); prog('vol', ballVS, volFS); prog('hole', holeVS, holeFS); prog('sky', fullVS, skyFS); prog('star', starVS, starFS); prog('spark', sparkVS, sparkFS); prog('down', fullVS, downFS); prog('up', fullVS, upFS); prog('end', fullVS, endFS);
+    prog('orb', orbVS, orbFS); prog('dot', dotVS, dotFS); prog('mist', mistVS, mistFS); prog('ball', ballVS, ballFS); prog('edge', ballVS, edgeFS); prog('sky', fullVS, skyFS); prog('star', starVS, starFS); prog('spark', sparkVS, sparkFS); prog('end', fullVS, endFS);
     for (const [n, p, sh] of pend) {
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(n + ' shader: ' + (sh.map(s => gl.getShaderInfoLog(s)).join('\n') || gl.getProgramInfoLog(p)));
       const u = {}, c = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < c; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name); } this.p[n] = { p, u };
     }
     this.empty = gl.createVertexArray(); this.inst = new Float32Array(IMAX * IS); this.vao = gl.createVertexArray(); this.ibuf = gl.createBuffer();
-    gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.ibuf); gl.bufferData(gl.ARRAY_BUFFER, this.inst.byteLength, gl.DYNAMIC_DRAW); for (let i = 0; i < 7; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, IS * 4, i * 16); gl.vertexAttribDivisor(i, 1); }
+    gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.ibuf); gl.bufferData(gl.ARRAY_BUFFER, this.inst.byteLength, gl.DYNAMIC_DRAW); for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, IS * 4, i * 16); gl.vertexAttribDivisor(i, 1); }
     this.sparks = new Float32Array(1700 * 8); this.svao = gl.createVertexArray(); this.sbuf = gl.createBuffer(); this.points(this.svao, this.sbuf, this.sparks, gl.DYNAMIC_DRAW);
-    this.cloud(); this.icons(); this.land = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.land); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, earthMap()); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.activeTexture(gl.TEXTURE0);     // unit 2 always holds the map of Earth
-    { const t = this.noise = gl.createTexture(), n = 64, d = new Uint8Array(n * n * n); let s = 9; for (let i = 0; i < d.length; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; d[i] = s >>> 24; } gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_3D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, n, n, n, 0, gl.RED, gl.UNSIGNED_BYTE, d); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, q, gl.LINEAR); for (const q of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, q, gl.REPEAT); gl.activeTexture(gl.TEXTURE0); }     // unit 3 always holds a block of noise for gas and stars
+    this.cloud(); this.icons();
     this.mist = new Float32Array(1600); this.mvao = gl.createVertexArray(); this.mbuf = gl.createBuffer(); gl.bindVertexArray(this.mvao); gl.bindBuffer(gl.ARRAY_BUFFER, this.mbuf); gl.bufferData(gl.ARRAY_BUFFER, this.mist.byteLength, gl.DYNAMIC_DRAW); for (let i = 0; i < 2; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null);
     this.masks = { orb: new Map(), dot: new Map() }; this.scale = 1; this.list = []; this.sun = null; this.t = 0; this.lowest = 0.5;
   }
   points(vao, buf, data, mode) { const gl = this.gl; gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, mode); for (let i = 0; i < 2; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); } }
-  cloud() {                                             // resolved stars of the spiral, at true positions
-    const n = this.nStar = 64000, d = new Float32Array(n * 8); let s = 7; const R = () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return ((s >>> 8) & 0xffffff) / 0x1000000; }, gs = () => (R() + R() + R() + R() - 2) * 0.86;
+  cloud() {                                             // the spiral of the Milky Way, as points at true positions
+    const n = this.nStar = 64000, d = new Float32Array(n * 4); let s = 7; const R = () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return ((s >>> 8) & 0xffffff) / 0x1000000; }, gs = () => (R() + R() + R() + R() - 2) * 0.86;
     for (let i = 0; i < n; i++) {
       let r, th, y; const kind = R();
       if (kind < 0.13) { const k = 0.075 * Math.abs(gs()) + 0.01; r = k * 1.6; th = R() * 6.2831853; y = gs() * 0.06; }
       else if (kind < 0.18) { r = 0.15 + R() * 0.95; th = R() * 6.2831853; y = gs() * 0.35; }
       else { do { r = -Math.log(1 - R() * 0.93) / 2.6; th = R() * 6.2831853; const a = 0.5 + 0.5 * Math.cos(2 * (th - Math.log(r + 0.04) * 3.4)); if (R() < 0.10 + 0.9 * a * a) break; } while (true); y = gs() * (0.020 + 0.05 * Math.exp(-r * 6)); }
-      const h = R(), m = 0.42 + 2.1 * R() ** 7, warm = Math.exp(-r * 4.5), c = h < 0.07 + 0.3 * warm ? [1, 0.66, 0.38] : h < 0.14 ? [1, 0.45, 0.6] : h < 0.6 ? [0.62, 0.76, 1] : [1, 0.94, 0.84];
-      d.set([Math.cos(th) * r, y, Math.sin(th) * r, m, c[0], c[1], c[2], 1], i * 8);
+      d.set([Math.cos(th) * r, y, Math.sin(th) * r, 0.42 + 2.1 * R() ** 7], i * 4);
     }
-    this.cvao = this.gl.createVertexArray(); this.points(this.cvao, this.gl.createBuffer(), d, this.gl.STATIC_DRAW);
-    // and what is left once you have outgrown the galaxy: faint far lights that never move, so there is always something steady to look at
-    const m = this.nFar = 5000, f = new Float32Array(m * 8); for (let i = 0; i < m; i++) { let x, y, z, l; do { x = R() * 2 - 1; y = R() * 2 - 1; z = R() * 2 - 1; l = Math.hypot(x, y, z); } while (l > 1 || l < 0.1 || R() > 0.25 + 0.75 * Math.sin(x / l * 5 + 1) ** 2 * Math.sin(y / l * 4 + z / l * 6) ** 2); const h = R(), c = h < 0.35 ? [1, 0.78, 0.58] : h < 0.7 ? [0.68, 0.8, 1] : [0.95, 0.9, 1]; f.set([x / l, y / l, z / l, 1.0 + 5.5 * R() ** 6, c[0], c[1], c[2], 1], i * 8); }
-    this.fvao = this.gl.createVertexArray(); this.points(this.fvao, this.gl.createBuffer(), f, this.gl.STATIC_DRAW);
+    const gl = this.gl; this.cvao = gl.createVertexArray(); gl.bindVertexArray(this.cvao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
   }
   icons() {
     const c = document.createElement('canvas'), gl = this.gl; c.width = 768; c.height = 512; const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle';
-    [['×2', '#2fe05a', '#0c5a24'], ['×3', '#ff5fc0', '#7a1356'], ['×4', '#3f8bff', '#0e2f80'], ['1.5×', '#ffd23f', '#7a5200'], ['2×', '#ffb21f', '#7a4200'], ['3×', '#ff8a1f', '#7a2c00']].forEach(([t, a, b], i) => {
-      const X = i % 3 * 256 + 128, Y = (i / 3 | 0) * 256 + 128; x.fillStyle = a; x.strokeStyle = '#fff'; x.lineWidth = 13; x.beginPath();
+    ['×2', '×3', '×4', '1.5×', '2×', '3×'].forEach((t, i) => {
+      const X = i % 3 * 256 + 128, Y = (i / 3 | 0) * 256 + 128; x.fillStyle = '#fff'; x.strokeStyle = '#000'; x.lineWidth = 13; x.beginPath();
       if (i < 3) x.arc(X, Y, 116, 0, 7); else { for (let k = 0; k < 6; k++) { const q = k / 6 * 6.2831853; x[k ? 'lineTo' : 'moveTo'](X + Math.cos(q) * 118, Y + Math.sin(q) * 118); } x.closePath(); }
-      x.fill(); x.stroke(); x.font = '900 ' + (t.length > 2 ? 86 : 122) + 'px -apple-system, Helvetica, Arial'; x.fillStyle = b; x.fillText(t, X, Y + 8);
+      x.fill(); x.stroke(); x.font = '900 ' + (t.length > 2 ? 86 : 122) + 'px -apple-system, Helvetica, Arial'; x.fillStyle = '#000'; x.fillText(t, X, Y + 8);     // round: growth, six sides: speed
     });
     this.icon = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.icon); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
-  target(w, h, depth) {
+  target(w, h) {
     const gl = this.gl, t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); if (this.hdr) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); let rb = null; if (depth) { rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); const rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
     return { t, f, rb, w, h };
   }
   resize(w, h, dpr) {                                   // w, h in CSS pixels
     const gl = this.gl, k = dpr * this.scale, W = Math.max(2, Math.round(w * k)), H = Math.max(2, Math.round(h * k)); this.cw = w; this.ch = h; this.dpr = W / w; if (this.main && this.main.w === W && this.main.h === H) return;
-    this.canvas.width = W; this.canvas.height = H; for (const t of [this.main, this.sky, ...(this.mips || [])]) if (t) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); if (t.rb) gl.deleteRenderbuffer(t.rb); }
-    this.main = this.target(W, H, true); const s = Math.min(1, 330 / Math.max(w, h)); this.sky = this.target(Math.round(w * s), Math.round(h * s)); this.mips = []; let a = W, b = H; for (let i = 0; i < 6; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.mips.push(this.target(a, b)); }
+    this.canvas.width = W; this.canvas.height = H; { const t = this.main; if (t) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); if (t.rb) gl.deleteRenderbuffer(t.rb); } }
+    this.main = this.target(W, H);
   }
   use(n) { const p = this.p[n]; this.gl.useProgram(p.p); return p.u; }
-  common(u) { const gl = this.gl; if (u.uView) gl.uniformMatrix3fv(u.uView, false, this.view); if (u.uF) gl.uniform2f(u.uF, this.fx, this.fy); if (u.uPx) gl.uniform1f(u.uPx, this.fpx); if (u.uDpr) gl.uniform1f(u.uDpr, this.dpr); if (u.uTime) gl.uniform1f(u.uTime, this.t % 3600); if (u.uSun) gl.uniform3fv(u.uSun, this.sunV); if (u.uHaze) gl.uniform3fv(u.uHaze, HAZE); if (u.uYou) gl.uniform4fv(u.uYou, this.you); return u; }
+  common(u) { const gl = this.gl; if (u.uView) gl.uniformMatrix3fv(u.uView, false, this.view); if (u.uF) gl.uniform2f(u.uF, this.fx, this.fy); if (u.uPx) gl.uniform1f(u.uPx, this.fpx); if (u.uDpr) gl.uniform1f(u.uDpr, this.dpr); if (u.uTime) gl.uniform1f(u.uTime, this.t % 3600); if (u.uSun) gl.uniform3fv(u.uSun, this.sunV); if (u.uYou) gl.uniform4fv(u.uYou, this.you); return u; }
 
   mask(kind, m, j, x, y, z) {                           // small wrap-around texture of missing cells for one octave
     const gl = this.gl, n = m.n, c = this.masks[kind]; let s = c.get(j);
@@ -1303,36 +1001,32 @@ class Renderer {
     gl.drawArrays(gl.POINTS, 0, n * n * n); this.calls++;
   }
 
-  add(x, y, z, r, look, q, alpha = 1, o = {}) {             // queue one ball
-    const c = this.cam, dx = x - c.pos.x, dy = y - c.pos.y, dz = z - c.pos.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), px = r / d * c.fpx, big = look.ring || look.mode === 4 ? 2.4 : look.mode === 3 ? 2 : 1.3; if (d <= r * 0.999 || px < 0.6) return null;
-    const m = (dx * c.f.x + dy * c.f.y + dz * c.f.z) / d; if (d > r * big && Math.acos(clamp(m, -1, 1)) > c.cone + Math.asin(Math.min(1, r * big / d)) + 0.02) return null;
-    const e = { dx: dx / d, dy: dy / d, dz: dz / d, d, r, look, q, alpha, px, haze: o.haze === undefined ? 1 : o.haze, tag: o.tag, x, y, z }; this.list.push(e);
-    if (look.moon && px > 7 && !o.moon) { const a = this.t * 0.22 + look.seed * 40, s = r * (2.1 + look.seed); this.add(x + Math.cos(a) * s, y + Math.sin(a * 0.9) * s * 0.35, z + Math.sin(a) * s, r * (0.14 + 0.12 * look.seed) * (alpha > 1.5 ? alpha - 2 : alpha), lookOf(8 + Math.floor(look.seed * 3), look.seed), qaxis(Quat(), 0, 1, 0, a), 1, { moon: 1, haze: e.haze }); }
-    return e;
-  }
-  body(o, x, y, z, r, q, opt) {                         // a ball that may be changing class: the old surface underneath, the new one coming through
-    const m = o.prev && o.morph < 1 ? smooth(0, 1, o.morph) : 1; if (m < 1) this.add(x, y, z, r, o.prev, q, o.prev.mode > 4 || o.look.mode > 4 ? 1 - m : 3 - m, opt); return this.add(x, y, z, r, o.look, q, m, opt);
+  add(x, y, z, r, shade, alpha = 1, o = {}) {               // queue one ball. shade: how light it is and how much its edge catches the light, from tone()
+    const c = this.cam, dx = x - c.pos.x, dy = y - c.pos.y, dz = z - c.pos.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), px = r / d * c.fpx; if (d <= r * 0.999 || px < 0.6) return null;
+    const m = (dx * c.f.x + dy * c.f.y + dz * c.f.z) / d; if (d > r * 1.3 && Math.acos(clamp(m, -1, 1)) > c.cone + Math.asin(Math.min(1, r * 1.3 / d)) + 0.02) return null;
+    const e = { dx: dx / d, dy: dy / d, dz: dz / d, d, r, shade, alpha, px, haze: o.haze === undefined ? 1 : o.haze, tag: o.tag, x, y, z }; this.list.push(e); return e;
   }
   speck(j, level) { return smooth(-3.1, -2.1, j - level); }     // anything under about a sixth of your size is not worth a pixel, and shrinks out of the picture
   lens(o) { return smooth(-1.1, -2.1, o); }               // how much a ball of this size shrinks away in front of the lens instead of flying through it
   gather(G) {
-    const c = this.cam, B = G.balls, P = G.player, kc = Math.log2(this.unit / FRAME); this.list.length = 0; this.seen = [];
-    if (!(c.fp > 0.55)) { const p = P.b; this.body(P, p.x, p.y, p.z, p.rs, p.q, { haze: 0, tag: 'me' }); }
-    for (const e of B.awake) { if (e.still) continue; const o = Math.log2(e.rs) - 0.5 - kc, s = this.speck(stature(e), P.level); if (s < 0.05) continue; const i = this.body(e, e.x, e.y, e.z, e.rs * s * mix(1, smooth(0.08, 0.95, dist(e, c.pos) / this.unit), this.lens(o)), e.q, e.rival ? { haze: 0.85 } : {}); if (i) { i.e = e; this.seen.push(i); } }
-    for (const m of B.giants) { const i = this.add(m.x, m.y, m.z, m.r, m.look, m.q); if (i) { i.giant = m.seed; if (i.px > 16) this.seen.push(i); } }
-    for (const m of B.marks) if (!m.eaten) { const w = smooth(-4.4, -3.2, m.k - P.level); if (w < 0.05) continue; const i = this.add(m.x, m.y, m.z, m.r * w, m.look, m.q, smooth(0, 1, m.a), { haze: m.name === 'Earth' ? 0.5 : 0.88 }); if (i) { i.mark = m; i.earth = m.name === 'Earth'; if (i.px > 5) this.seen.push(i); } }
-    for (const m of G.fx.m) { const k = m.t * m.t; this.add(m.x + (m.to.x - m.x) * k, m.y + (m.to.y - m.y) * k, m.z + (m.to.z - m.z) * k, m.r * (1 - 0.8 * m.t), m.look, m.q, 1, {}); }
+    const c = this.cam, B = G.balls, P = G.player, kc = Math.log2(this.unit / FRAME), kf = P.kf; this.list.length = 0; this.seen = [];
+    if (!(c.fp > 0.55)) { const p = P.b; this.add(p.x, p.y, p.z, p.rs, ME, 1, { haze: 0, tag: 'me' }); }
+    for (const e of B.awake) { if (e.still) continue; const o = Math.log2(e.rs) - 0.5 - kc, s = this.speck(stature(e), P.level); if (s < 0.05) continue; const i = this.add(e.x, e.y, e.z, e.rs * s * mix(1, smooth(0.08, 0.95, dist(e, c.pos) / this.unit), this.lens(o)), tone(Math.log2(e.rs) - kf), 1, e.rival ? { haze: 0.85 } : {}); if (i) { i.e = e; this.seen.push(i); } }
+    for (const m of B.giants) { const i = this.add(m.x, m.y, m.z, m.r, tone(m.k - kf), 1, { haze: 0.85 }); if (i) { i.giant = m.seed; if (i.px > 16) this.seen.push(i); } }
+    for (const m of B.marks) if (!m.eaten) { const w = smooth(-4.4, -3.2, m.k - P.level); if (w < 0.05) continue; const i = this.add(m.x, m.y, m.z, m.r * w, tone(m.k - kf, true), smooth(0, 1, m.a), { haze: m.name === 'Earth' ? 0.5 : 0.88 }); if (i) { i.mark = m; i.earth = m.name === 'Earth'; if (i.px > 5) this.seen.push(i); } }
+    { const m = B.fixed[0]; if (m && m.t < 1) this.add(m.x, m.y, m.z, m.r * (1 - m.t ** 3), tone(m.k - kf, true), 1, { haze: 0.88 }); }     // Gargantua
+    for (const m of G.fx.m) { const k = m.t * m.t; this.add(m.x + (m.to.x - m.x) * k, m.y + (m.to.y - m.y) * k, m.z + (m.to.z - m.z) * k, m.r * (1 - 0.8 * m.t), tone(-1)); }
     for (let j = Math.max(-7, Math.floor(kc) - 5); j <= kc + ABOVE; j++) {
       const o = j - kc, dim = 1 - smooth(ABOVE - 6, ABOVE, o), cap = c.cap(j), soft = smooth(3.5, 5, o), tau = B.clock(j), L = BALL_L * 2 ** j, w = this.speck(j, P.level); if (w < 0.05) continue;
       for (const it of B.list(j, c.pos, c.rc(j))) {
         drift(it.p, it, j, tau); const d = dist(it.p, c.pos), px = it.r / d * c.fpx; if (px < cap && d > it.r) continue;
-        const s = w * (!lone(it.seed) ? mix(1 - smooth(2.6, 4, Math.min(d, dist(it.p, P.c)) / L), 1, soft) : 1) * mix(1, smooth(cap, cap * 1.5, px), soft) * smooth(-6, -4.9, o) * mix(1, smooth(0.08, 0.95, d / this.unit), this.lens(o)); if (s < 0.05) continue; qaxis(QI, 0.2, 0.96, 0.2, it.seed * 6.28 + tau * 0.12);
-        const al = dim === 1 ? 1 : mix(dim, 1, smooth(0.25, 0.6, it.r / d)); if (al < 0.02) continue; const e = this.add(it.p.x, it.p.y, it.p.z, it.r * s, it.look, { ...QI }, al, {}); if (e) { e.it = it; e.j = j; if (e.px > 16) this.seen.push(e); }
+        const s = w * (!lone(it.seed) ? mix(1 - smooth(2.6, 4, Math.min(d, dist(it.p, P.c)) / L), 1, soft) : 1) * mix(1, smooth(cap, cap * 1.5, px), soft) * smooth(-6, -4.9, o) * mix(1, smooth(0.08, 0.95, d / this.unit), this.lens(o)); if (s < 0.05) continue;
+        const al = dim === 1 ? 1 : mix(dim, 1, smooth(0.25, 0.6, it.r / d)); if (al < 0.02) continue; const e = this.add(it.p.x, it.p.y, it.p.z, it.r * s, tone(Math.log2(it.r) - kf), al); if (e) { e.it = it; e.j = j; if (e.px > 16) this.seen.push(e); }
       }
     }
     this.list.sort((a, b) => b.d - a.d); if (this.list.length > IMAX) this.list.splice(0, this.list.length - IMAX);
     const f = this.inst, U = this.unit; let k = 0;
-    for (const e of this.list) { const l = e.look, q = e.q; f[k++] = e.dx; f[k++] = e.dy; f[k++] = e.dz; f[k++] = e.d / U; f[k++] = e.r / U; f[k++] = (e.d - e.r) / U; f[k++] = l.mode; f[k++] = l.seed; f[k++] = q.x; f[k++] = q.y; f[k++] = q.z; f[k++] = q.w; f[k++] = l.a[0]; f[k++] = l.a[1]; f[k++] = l.a[2]; f[k++] = l.rough; f[k++] = l.b[0]; f[k++] = l.b[1]; f[k++] = l.b[2]; f[k++] = e.alpha; f[k++] = l.c[0]; f[k++] = l.c[1]; f[k++] = l.c[2]; f[k++] = e.haze; f[k++] = l.halo[0]; f[k++] = l.halo[1]; f[k++] = l.halo[2]; f[k++] = l.ring; }
+    for (const e of this.list) { f[k++] = e.dx; f[k++] = e.dy; f[k++] = e.dz; f[k++] = e.d / U; f[k++] = e.r / U; f[k++] = (e.d - e.r) / U; f[k++] = e.alpha; f[k++] = e.haze; f[k++] = e.shade[0]; f[k++] = e.shade[1]; k += 2; }
     return this.list.length;
   }
 
@@ -1340,42 +1034,37 @@ class Renderer {
     const gl = this.gl, c = this.cam = G.cam, P = G.player, B = G.balls; this.t += dt; this.frame = (this.frame || 0) + 1; this.calls = 0; this.unit = c.unit; const kc = Math.log2(c.unit / FRAME), kf = P.kf, tan = Math.tan(c.fov / 2);
     this.fx = 1 / (tan * c.aspect); this.fy = 1 / tan; this.fpx = c.fpx; this.view = [c.rt.x, c.u.x, -c.f.x, c.rt.y, c.u.y, -c.f.y, c.rt.z, c.u.z, -c.f.z];
     // one key light, over your shoulder; it turns slowly after you so nothing you face is ever a black disc
-    set(T, -c.f.x * 0.62 + c.u.x * 0.55 - c.rt.x * 0.6, -c.f.y * 0.62 + c.u.y * 0.55 - c.rt.y * 0.6, -c.f.z * 0.62 + c.u.z * 0.55 - c.rt.z * 0.6); norm(T); if (!this.sun) this.sun = V(T.x, T.y, T.z); const k = 1 - Math.exp(-dt * 0.9); this.sun.x += (T.x - this.sun.x) * k; this.sun.y += (T.y - this.sun.y) * k; this.sun.z += (T.z - this.sun.z) * k; if (len(this.sun) < 0.05) set(this.sun, T.x, T.y, T.z); norm(this.sun);
+    set(T, -c.f.x * 0.62 + c.u.x * 0.55 - c.rt.x * 0.6, -c.f.y * 0.62 + c.u.y * 0.55 - c.rt.y * 0.6, -c.f.z * 0.62 + c.u.z * 0.55 - c.rt.z * 0.6); norm(T); if (!this.sun) this.sun = V(T.x, T.y, T.z); const k = 1 - Math.exp(-dt * 1.6); this.sun.x += (T.x - this.sun.x) * k; this.sun.y += (T.y - this.sun.y) * k; this.sun.z += (T.z - this.sun.z) * k; if (len(this.sun) < 0.05) set(this.sun, T.x, T.y, T.z); norm(this.sun);
     const s = this.sun; this.sunV = [s.x * c.rt.x + s.y * c.rt.y + s.z * c.rt.z, s.x * c.u.x + s.y * c.u.y + s.z * c.u.z, -(s.x * c.f.x + s.y * c.f.y + s.z * c.f.z)];
     { const w = 1 / c.unit, x = (P.c.x - c.pos.x) * w, y = (P.c.y - c.pos.y) * w, z = (P.c.z - c.pos.z) * w; this.you = [x * c.rt.x + y * c.rt.y + z * c.rt.z, x * c.u.x + y * c.u.y + z * c.u.z, -(x * c.f.x + y * c.f.y + z * c.f.z), c.fp > 0.55 ? 0 : P.b.rs * w]; }     // your ball, as the camera sees it: it casts a shadow
     const n = this.gather(G), W = B.fixed[1], ours = W && W.t < 1, gr = ours ? W.r * (1 - W.t * W.t * W.t) : 1, cg = ours ? [(c.pos.x - W.x) / gr, (c.pos.y - W.y) / gr, (c.pos.z - W.z) / gr] : [0, 0, 0]; let u;     // the Milky Way: where it is and how big, also while you are swallowing it
     gl.bindVertexArray(this.empty); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.sky.f); gl.viewport(0, 0, this.sky.w, this.sky.h); u = this.common(this.use('sky')); gl.uniform3fv(u.uCam, cg); gl.uniform1f(u.uSeed, 1); gl.uniform1f(u.uOn, ours ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.main.f); gl.viewport(0, 0, this.main.w, this.main.h); gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); u = this.use('up'); gl.bindTexture(gl.TEXTURE_2D, this.sky.t); gl.uniform1i(u.uT, 0); gl.uniform2f(u.uP, 0.8 / this.sky.w, 0.8 / this.sky.h); gl.uniform1f(u.uK, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.main.f); gl.viewport(0, 0, this.main.w, this.main.h); gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); this.common(this.use('sky')); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    u = this.common(this.use('star')); if (ours) { gl.uniform1f(u.uFade, 1); gl.uniform3fv(u.uCam, cg); gl.uniform1f(u.uS, gr / this.unit); gl.uniform1f(u.uNear, 0.006 + 0.05 * this.unit / gr); gl.bindVertexArray(this.cvao); gl.drawArrays(gl.POINTS, 0, this.nStar); }
-    { const far = ours ? smooth(1.2, 4, Math.hypot(cg[0], cg[1], cg[2])) : 1; if (far > 0.01) { gl.uniform1f(u.uFade, far * 0.75); gl.uniform3f(u.uCam, 0, 0, 0); gl.uniform1f(u.uS, 1e9); gl.uniform1f(u.uNear, 0.01); gl.bindVertexArray(this.fvao); gl.drawArrays(gl.POINTS, 0, this.nFar); } }
+    { const a = ours ? smooth(0.02, 0.5, this.unit / gr) : 0; if (a > 0.003) { u = this.common(this.use('star')); gl.uniform1f(u.uFade, a * 1.5); gl.uniform3fv(u.uCam, cg); gl.uniform1f(u.uS, gr / this.unit); gl.uniform1f(u.uNear, 0.006 + 0.05 * this.unit / gr); gl.bindVertexArray(this.cvao); gl.drawArrays(gl.POINTS, 0, this.nStar); } }     // the spiral comes out as you zoom out to it. Close by there are only orbs and balls: every point of light you see is food
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-    if (n) { gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.ibuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.inst.subarray(0, n * IS)); u = this.common(this.use('ball')); gl.uniform1f(u.uAura, 0); gl.uniform1i(u.uLand, 2); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }
+    if (n) { gl.bindVertexArray(this.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.ibuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.inst.subarray(0, n * IS)); u = this.common(this.use('ball')); gl.uniform1f(u.uAura, 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }
     gl.depthMask(false);
-    if (n) { u = this.common(this.use('aura')); gl.uniform1f(u.uAura, 1); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); if (this.list.some(e => e.look.mode > 3)) { u = this.common(this.use('vol')); gl.uniform1f(u.uAura, 2); gl.uniform1i(u.uNoise, 3); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); } }
-    const gg = B.fixed[0]; if (gg && gg.t < 1) { const hr = gg.r * (1 - gg.t * gg.t * gg.t), hx = gg.x - c.pos.x, hy = gg.y - c.pos.y, hz = gg.z - c.pos.z, d = Math.sqrt(hx * hx + hy * hy + hz * hz), px = hr / d * c.fpx; this.holePx = px; if (px > 0.4) { gl.bindVertexArray(this.empty); u = this.common(this.use('hole')); gl.uniform4f(u.uC, hx / d, hy / d, hz / d, d / this.unit); gl.uniform1f(u.uR, hr / this.unit); gl.uniform1f(u.uGain, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
+    if (n) { u = this.common(this.use('edge')); gl.uniform1f(u.uAura, 1); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }
     gl.bindVertexArray(this.empty);
-    u = this.common(this.use('dot')); gl.uniform1i(u.uMask, 0); gl.uniform1f(u.uPeak, BALL_P); for (let j = Math.max(-7, Math.floor(kc) - 5); j <= kc + 5; j++) { gl.uniform3fv(u.uCol, dotColor(j)); gl.uniform1f(u.uMode, classOf(j).mode); gl.uniform1f(u.uCap, c.cap(j)); gl.uniform1f(u.uLens, this.lens(j - kc)); const L = BALL_L * 2 ** j, w = this.speck(j, P.level); if (w < 0.01) continue; gl.uniform1f(u.uSoft, smooth(3.5, 5, j - kc)); gl.uniform3f(u.uMe, (P.c.x - c.pos.x) / L, (P.c.y - c.pos.y) / L, (P.c.z - c.pos.z) / L); this.lattice(u, 'dot', B.taken, j, BALL_L, ballSalt(j), 0, w * (1 - smooth(3.5, 5, j - kc)) * smooth(-5.4, -4.2, j - kc), c, B.clock(j), kf); }
+    u = this.common(this.use('dot')); gl.uniform1i(u.uMask, 0); gl.uniform1f(u.uPeak, BALL_P); for (let j = Math.max(-7, Math.floor(kc) - 5); j <= kc + 5; j++) { gl.uniform1f(u.uRel, j - kf); gl.uniform1f(u.uCap, c.cap(j)); gl.uniform1f(u.uLens, this.lens(j - kc)); const L = BALL_L * 2 ** j, w = this.speck(j, P.level); if (w < 0.01) continue; gl.uniform1f(u.uSoft, smooth(3.5, 5, j - kc)); gl.uniform3f(u.uMe, (P.c.x - c.pos.x) / L, (P.c.y - c.pos.y) / L, (P.c.z - c.pos.z) / L); this.lattice(u, 'dot', B.taken, j, BALL_L, ballSalt(j), 0, w * (1 - smooth(3.5, 5, j - kc)) * smooth(-5.4, -4.2, j - kc), c, B.clock(j), kf); }
     // feeding grounds, for the food that is the right size for you now and the next size up
     { const q = this.mist; let m = 0; for (let j = Math.floor(kf) - 1; j <= Math.floor(kf) + 2 && c.unit < P.D * 40; j++) { const w = smooth(-1.4, -0.6, j - kf) * (1 - smooth(0.5, 1.4, j - kf)) * GLOW * (1 - smooth(12, 40, c.unit / P.D)); if (w < 0.0005) continue; const far = ORB_L * 58 * 2 ** j;
-      for (const k of G.food.clouds(j, P.c)) { const x = k.x - c.pos.x, y = k.y - c.pos.y, z = k.z - c.pos.z, d = Math.sqrt(x * x + y * y + z * z), f = (x * c.f.x + y * c.f.y + z * c.f.z) / d, e = w * k.w * (1 - smooth(0.6, 1, d / far)) * mix(0.35, 1, smooth(0.5, 2.2, d / k.r)) * (1 - 0.7 * fog(Math.max(0, d - k.r) / this.unit)); if (e < 0.0005 || m >= 200 || (d > k.r * 1.3 && Math.acos(clamp(f, -1, 1)) > c.cone + Math.asin(Math.min(1, k.r / d)))) continue; q.set([x / this.unit, y / this.unit, z / this.unit, k.r / this.unit, k.hue, e, 0, 0], m++ * 8); } }
-      if (m) { u = this.common(this.use('mist')); gl.uniform1i(u.uNoise, 3); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(this.mvao); gl.bindBuffer(gl.ARRAY_BUFFER, this.mbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, q.subarray(0, m * 8)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, m); gl.bindVertexArray(this.empty); } this.nMist = m; }
+      for (const k of G.food.clouds(j, P.c)) { const x = k.x - c.pos.x, y = k.y - c.pos.y, z = k.z - c.pos.z, d = Math.sqrt(x * x + y * y + z * z), f = (x * c.f.x + y * c.f.y + z * c.f.z) / d, e = w * k.w * (1 - smooth(0.6, 1, d / far)) * mix(0.35, 1, smooth(0.5, 2.2, d / k.r)) * (1 - 0.7 * fog(Math.max(0, d - k.r) / this.unit)); if (e < 0.0005 || m >= 200 || (d > k.r * 1.3 && Math.acos(clamp(f, -1, 1)) > c.cone + Math.asin(Math.min(1, k.r / d)))) continue; q.set([x / this.unit, y / this.unit, z / this.unit, k.r / this.unit, 0, e, 0, 0], m++ * 8); } }
+      if (m) { u = this.common(this.use('mist')); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(this.mvao); gl.bindBuffer(gl.ARRAY_BUFFER, this.mbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, q.subarray(0, m * 8)); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, m); gl.bindVertexArray(this.empty); } this.nMist = m; }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     u = this.common(this.use('orb')); gl.uniform1i(u.uMask, 0); gl.uniform1i(u.uIcons, 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.icon); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(u.uPeak, ORB_P); gl.uniform1f(u.uDust, DUST); gl.uniform1f(u.uPick, PICK); gl.uniform1f(u.uNear, mix(0.42, 0.2, c.fp || 0));
     for (let j = Math.max(Math.floor(kf) - 2, Math.ceil(kc - 4.3)); j <= kc + 6; j++) this.lattice(u, 'orb', G.food.eaten, j, ORB_L, orbSalt(j), pocketSalt(j), (1 - smooth(5, 6, j - kc)) * mix(1, 0.6, smooth(1, 6, j - kc)) * smooth(-2.7, -1.9, j - kf), c, 0, kf);
-    this.spark(G); gl.disable(gl.DEPTH_TEST); gl.depthMask(true); this.finish(G, dt);
+    this.spark(G); gl.disable(gl.DEPTH_TEST); gl.depthMask(true); this.finish(G);
   }
   spark(G) {
-    const f = this.sparks, U = this.unit, c = this.cam, gl = this.gl; let n = 0; for (const s of G.fx.a) { const k = s.to ? 1 - s.t * 0.55 : 1 - s.t, a = s.to ? 1 : (1 - s.t); f.set([(s.x - c.pos.x) / U, (s.y - c.pos.y) / U, (s.z - c.pos.z) / U, s.r * k / U, s.c[0], s.c[1], s.c[2], a], n * 8); n++; }
-    for (const s of G.fx.f) { const b = s.glow; f.set([(s.x - c.pos.x) / U, (s.y - c.pos.y) / U, (s.z - c.pos.z) / U, s.r / U, s.c[0] * b, s.c[1] * b, s.c[2] * b, 1], n * 8); n++; }
+    const f = this.sparks, U = this.unit, c = this.cam, gl = this.gl; let n = 0; for (const s of G.fx.a) { const k = s.to ? 1 - s.t * 0.55 : 1 - s.t, a = s.to ? 1 : (1 - s.t); f.set([(s.x - c.pos.x) / U, (s.y - c.pos.y) / U, (s.z - c.pos.z) / U, s.r * k / U, s.c, s.c, s.c, a], n * 8); n++; }
+    for (const s of G.fx.f) { const b = s.glow; f.set([(s.x - c.pos.x) / U, (s.y - c.pos.y) / U, (s.z - c.pos.z) / U, s.r / U, s.c * b, s.c * b, s.c * b, 1], n * 8); n++; }
     if (!n) return; gl.bindVertexArray(this.svao); gl.bindBuffer(gl.ARRAY_BUFFER, this.sbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, f.subarray(0, n * 8)); this.common(this.use('spark')); gl.drawArrays(gl.POINTS, 0, n);
   }
-  finish(G, dt) {
-    const gl = this.gl, m = this.mips; gl.disable(gl.BLEND); gl.bindVertexArray(this.empty); gl.activeTexture(gl.TEXTURE0); let u = this.use('down'), src = this.main; gl.uniform1i(u.uT, 0);
-    for (let i = 0; i < m.length; i++) { gl.bindFramebuffer(gl.FRAMEBUFFER, m[i].f); gl.viewport(0, 0, m[i].w, m[i].h); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform2f(u.uP, 1 / src.w, 1 / src.h); gl.uniform1f(u.uFirst, i === 0 ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); src = m[i]; }
-    u = this.use('up'); gl.uniform1i(u.uT, 0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = m.length - 1; i > 0; i--) { gl.bindFramebuffer(gl.FRAMEBUFFER, m[i - 1].f); gl.viewport(0, 0, m[i - 1].w, m[i - 1].h); gl.bindTexture(gl.TEXTURE_2D, m[i].t); gl.uniform2f(u.uP, 1 / m[i].w, 1 / m[i].h); gl.uniform1f(u.uK, 0.72); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.main.w, this.main.h); u = this.common(this.use('end')); gl.uniform1i(u.uT, 0); gl.uniform1i(u.uB, 1); gl.bindTexture(gl.TEXTURE_2D, this.main.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, m[0].t); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(u.uFade, G.fade); gl.uniform1f(u.uDim, G.dim); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  finish(G) {
+    const gl = this.gl; gl.disable(gl.BLEND); gl.bindVertexArray(this.empty); gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.main.w, this.main.h);
+    const u = this.common(this.use('end')); gl.uniform1i(u.uT, 0); gl.bindTexture(gl.TEXTURE_2D, this.main.t); gl.uniform1f(u.uFade, G.fade); gl.uniform1f(u.uDim, G.dim); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   fold() { for (const m of [this.masks.orb, this.masks.dot]) for (const s of m.values()) { s.v = -1; s.n = -1; } this.list.length = 0; }     // see Game.fold
   // hold the frame rate by trading resolution, never by thinning the world
@@ -1458,11 +1147,11 @@ class Hud {
   // How much of something is hidden behind a nearer, solid ball, 0 to 1. What you cannot see gets no outline and no name in front of what hides it.
   veiled(o, r) {
     const c = this.G.cam, x = o.x - c.pos.x, y = o.y - c.pos.y, z = o.z - c.pos.z, d = Math.sqrt(x * x + y * y + z * z), a = Math.asin(Math.min(1, r / d)); let h = 0;
-    for (const e of this.G.view.list) { if (e.look.mode > 3 || e.d - e.r * 0.5 >= d || e.r / e.d <= a * 0.7 || e.alpha < 0.5) continue; const A = Math.asin(Math.min(1, e.r / e.d)), s = Math.acos(clamp((x * e.dx + y * e.dy + z * e.dz) / d, -1, 1)); if (s < 1e-4 && Math.abs(e.r - r) < r * 0.02) continue; h = Math.max(h, smooth(-0.15, 0.55, (A - s) / a)); if (h > 0.99) break; }
+    for (const e of this.G.view.list) { if (e.d - e.r * 0.5 >= d || e.r / e.d <= a * 0.7 || e.alpha < 0.5) continue; const A = Math.asin(Math.min(1, e.r / e.d)), s = Math.acos(clamp((x * e.dx + y * e.dy + z * e.dz) / d, -1, 1)); if (s < 1e-4 && Math.abs(e.r - r) < r * 0.02) continue; h = Math.max(h, smooth(-0.15, 0.55, (A - s) / a)); if (h > 0.99) break; }
     return h;
   }
   hides(o, r) { const m = this.hid = this.hid || new WeakMap(), h = this.veiled(o, r), w = m.get(o), v = w === undefined ? h : w + (h - w) * (1 - Math.exp(-this.dt * 6)); m.set(o, v); return v; }
-  // Something that can swallow you wears a steady red outline: a rival always, anything else more and more as it gets close.
+  // Something that can swallow you wears a steady white outline: a rival always, anything else more and more as it gets close.
   // It fades in and out and never blinks. A sphere seen in perspective is an ellipse, so this is its exact edge.
   outline(e) {
     const G = this.G, P = G.player, c = G.cam, x = this.x, b = e.r / P.r, on = b < NOTICE && !e.still ? smooth(1, EAT, b) : 0, dc = Math.hypot(e.x - P.c.x, e.y - P.c.y, e.z - P.c.z) - e.r - P.r, near = 1 - smooth(P.D * 0.8, P.D * 4, dc), t = on * (e.mood === 'charge' ? 1 : e.rival ? 0.6 + 0.3 * near : 0.7 * near);
@@ -1470,17 +1159,17 @@ class Hud {
     const p = this.proj(e), d = Math.hypot(e.x - c.pos.x, e.y - c.pos.y, e.z - c.pos.z), s = e.rs / d, cs = p.z / d, q = cs * cs - s * s; if (p.z <= 0 || s >= 1 || q < 0.02) return; const A = c.fpx * s * Math.sqrt(1 - s * s) / q, Bm = c.fpx * s / Math.sqrt(q); if (Bm < 3) return;
     const ox = p.x - this.w / 2, oy = p.y - this.h / 2, l = Math.hypot(ox, oy), k = l > 0 ? c.fpx * Math.sqrt(1 - cs * cs) * cs / q / l : 0, an = Math.atan2(oy, ox), g = 3; x.save();
     if (p.z > c.dist && c.fp < 0.5) { x.beginPath(); x.rect(0, 0, this.w, this.h); x.arc(this.w / 2, this.h / 2, P.r / Math.sqrt(Math.max(1e-9, c.dist * c.dist - P.r * P.r)) * c.fpx + 1, 0, 6.2832, true); x.clip(); }     // it passes behind your own ball
-    x.beginPath(); x.ellipse(this.w / 2 + ox * k, this.h / 2 + oy * k, A + g, Bm + g, an, 0, 6.2832); x.globalAlpha = e.warn * 0.55 * vis; x.strokeStyle = '#12020a'; x.lineWidth = 5 + 1.5 * e.heat; x.stroke(); x.globalAlpha = e.warn * vis; x.strokeStyle = '#ff3b30'; x.lineWidth = 1.3 + 1.6 * near + 1.2 * e.heat; x.stroke(); x.restore();
+    x.beginPath(); x.ellipse(this.w / 2 + ox * k, this.h / 2 + oy * k, A + g, Bm + g, an, 0, 6.2832); x.globalAlpha = e.warn * 0.55 * vis; x.strokeStyle = '#000'; x.lineWidth = 5 + 1.5 * e.heat; x.stroke(); x.globalAlpha = e.warn * vis; x.strokeStyle = '#fff'; x.lineWidth = 1.3 + 1.6 * near + 1.2 * e.heat; x.stroke(); if (e.heat > 0.02) { x.globalAlpha = e.warn * e.heat; x.lineWidth = 2; x.beginPath(); x.ellipse(this.w / 2 + ox * k, this.h / 2 + oy * k, A + g + 8, Bm + g + 8, an, 0, 6.2832); x.stroke(); } x.restore();     // a second line round it: it is coming for you
   }
   // Where you are heading. If there is something in your way the ring lies on it, exactly as big as your own ball would be over there:
-  // a small ring means it is still far off, and it grows to your size as you get there. Green: food. Red: it eats you. White: solid.
+  // a small ring means it is still far off, and it grows to your size as you get there. Plain with a dot: food. Crossed out: it eats you. Broken: solid.
   aimRing(a0) {
     const G = this.G, P = G.player, c = G.cam, x = this.x, H = c.heading; if (c.zu >= 6 || c.fp > 0.5) return; let t = P.D * 7, hit = null;
     for (const e of G.view.list) { if (e.tag === 'me' || e.r < P.r * 0.12) continue; const X = e.x - P.c.x, Y = e.y - P.c.y, Z = e.z - P.c.z, b = X * H.x + Y * H.y + Z * H.z; if (b <= 0) continue; const R = e.r + P.r * 0.8, q = X * X + Y * Y + Z * Z - b * b; if (q >= R * R) continue; const s = b - Math.sqrt(R * R - q); if (s > 0 && s < t) { t = s; hit = e; } }
-    const A = this.aimer = this.aimer || { on: 0, l: 1.6, c: [255, 255, 255] }, k = 1 - Math.exp(-this.dt * 7), v = hit ? hit.r / P.r : 0, to = !hit ? [255, 255, 255] : v < 1 / EAT ? [150, 245, 180] : v > EAT && v < NOTICE && hit.e && !hit.e.still ? [255, 120, 100] : [236, 240, 255];
-    if (hit && A.on < 0.05) A.l = Math.log2(t / P.D); A.on += ((hit ? 1 : 0) - A.on) * k; if (hit) A.l += (Math.log2(t / P.D) - A.l) * k; for (let i = 0; i < 3; i++) A.c[i] += (to[i] - A.c[i]) * k;
-    const n = P.D * 2 ** mix(1.6, A.l, A.on), p = this.proj({ x: P.c.x + H.x * n, y: P.c.y + H.y * n, z: P.c.z + H.z * n }); if (p.z <= 0) return; const r = mix(3.5, Math.max(4, P.r / p.z * c.fpx), A.on), col = 'rgb(' + A.c.map(Math.round) + ')', near = 1 - smooth(P.D * 0.5, P.D * 6, n);
-    x.globalAlpha = a0 * mix(0.5, 0.30 + 0.55 * near, A.on) * mix(1, smooth(0.2 * P.r, 2.5 * P.r, n), A.on); x.beginPath(); x.arc(p.x, p.y, r, 0, 7); if (A.on > 0.1) { x.strokeStyle = 'rgba(4,6,16,.45)'; x.lineWidth = (1.4 + 1.2 * near) * A.on + 2; x.stroke(); } x.strokeStyle = col; x.lineWidth = 1.4 + 1.2 * near * A.on; x.stroke(); if (A.on > 0.1) { x.globalAlpha *= A.on; x.fillStyle = col; x.beginPath(); x.arc(p.x, p.y, 1.6, 0, 7); x.fill(); }
+    const A = this.aimer = this.aimer || { on: 0, l: 1.6, x: 0, s: 0 }, k = 1 - Math.exp(-this.dt * 7), v = hit ? hit.r / P.r : 0, bad = hit && v > EAT && v < NOTICE && !hit.mark ? 1 : 0, hard = hit && !bad && v >= 1 / EAT ? 1 : 0;
+    if (hit && A.on < 0.05) A.l = Math.log2(t / P.D); A.on += ((hit ? 1 : 0) - A.on) * k; if (hit) A.l += (Math.log2(t / P.D) - A.l) * k; A.x += (bad - A.x) * k; A.s += (hard - A.s) * k;
+    const n = P.D * 2 ** mix(1.6, A.l, A.on), p = this.proj({ x: P.c.x + H.x * n, y: P.c.y + H.y * n, z: P.c.z + H.z * n }); if (p.z <= 0) return; const r = mix(3.5, Math.max(4, P.r / p.z * c.fpx), A.on), near = 1 - smooth(P.D * 0.5, P.D * 6, n);
+    x.globalAlpha = a0 * mix(0.5, 0.30 + 0.55 * near, A.on) * mix(1, smooth(0.2 * P.r, 2.5 * P.r, n), A.on); x.beginPath(); x.arc(p.x, p.y, r, 0, 7); if (A.on > 0.1) { x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = (1.4 + 1.2 * near) * A.on + 2.5; x.stroke(); } if (A.s > 0.5) { const q = 6.2832 * r / Math.max(8, Math.round(r / 2) * 2) / 1; x.setLineDash([q * 0.62, q * 0.38]); } x.strokeStyle = '#fff'; x.lineWidth = 1.4 + 1.2 * near * A.on; x.stroke(); x.setLineDash([]); if (A.on > 0.1) { x.globalAlpha *= A.on; x.fillStyle = '#fff'; if (A.x < 0.5) { x.beginPath(); x.arc(p.x, p.y, 1.8, 0, 7); x.fill(); } if (A.x > 0.05) { const q = r * 0.707 * A.x; x.beginPath(); x.moveTo(p.x - q, p.y - q); x.lineTo(p.x + q, p.y + q); x.moveTo(p.x + q, p.y - q); x.lineTo(p.x - q, p.y + q); x.strokeStyle = 'rgba(0,0,0,.55)'; x.lineWidth = 4.5; x.stroke(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); } }
   }
   // your place among the rivals, and a word whenever somebody passes somebody
   ranks(all) {
@@ -1503,25 +1192,26 @@ class Hud {
         const key = s.e || (s.mark && s.mark.x !== undefined ? s.mark : s.it || s), vz = s.e && s.e.mood === 'charge' ? 1 : 1 - (key === s ? this.veiled(s, r) : this.hides(key === s.it ? s.it.p : key, r)); if (vz < 0.05) continue;
         const y = rv ? ly : p.y + (g ? Math.min(s.px * 0.98, h) + 15 : 0); if (p.z > c.dist && Math.hypot(lx - w / 2, y - h / 2) < me) continue; if (used.some(q => Math.abs(q[0] - lx) < 80 && Math.abs(q[1] - y) < 28)) continue; used.push([lx, y]); const gp = Math.max(0, Math.hypot(s.x - c.pos.x, s.y - c.pos.y, s.z - c.pos.z) - r), fz = fog(gp / c.unit) / FOG[0], sz = 1.18 - 0.36 * fz, fa = (1 - 0.35 * fz * fz) * vz, F = (w, q) => w + ' ' + (q * sz).toFixed(1) + 'px system-ui, sans-serif';     // near names are big, far ones small and faint
         if (s.e && s.e.rival) {                                                                      // a rival: place on the leaderboard, name, and how it compares with you
-          const up = big > EAT, dn = big < 1 / EAT, on = s.e.mood === 'charge', yy = ly, xx = lx; x.globalAlpha = a0 * fa * smooth(0, 1.2, s.e.age = (s.e.age || 0) + this.dt); x.lineWidth = 3.5; x.strokeStyle = 'rgba(4,6,16,.8)'; x.font = F(800, 15); const t = '#' + (s.e.rival.place || 1) + ' ' + s.e.name; x.strokeText(t, xx, yy); x.fillStyle = up ? '#ff8f7d' : dn ? '#a9f5c0' : '#fff'; x.fillText(t, xx, yy);
+          const up = big > EAT, dn = big < 1 / EAT, on = s.e.mood === 'charge', yy = ly, xx = lx; x.globalAlpha = a0 * fa * smooth(0, 1.2, s.e.age = (s.e.age || 0) + this.dt); x.lineWidth = 3.5; x.strokeStyle = 'rgba(0,0,0,.8)'; x.font = F(800, 15); const t = '#' + (s.e.rival.place || 1) + ' ' + s.e.name; x.strokeText(t, xx, yy); x.fillStyle = up ? '#fff' : '#c8c8c8'; x.fillText(t, xx, yy);
           const u = on ? s.e.warnT > 0 ? 'too close, back off' : 'coming for you' : up ? times(big) + ' your size' : dn ? 'you can eat it' : 'your size'; x.font = F(on ? 700 : 500, 12); x.strokeText(u, xx, yy + 16 * sz); x.fillText(u, xx, yy + 16 * sz);
         }
         else if (s.mark) {                                                                           // a landmark: what it is, and how far you still have to grow
-          const dn = big < 1 / EAT, on = s.mark === aim; x.globalAlpha = a0 * (on ? vz : fa) * smooth(0.3, 0.9, s.mark.a === undefined ? 1 : s.mark.a); x.lineWidth = 3.5; x.strokeStyle = 'rgba(4,6,16,.8)'; x.font = F(800, on ? 16 : 14); x.strokeText(nm, p.x, y); x.fillStyle = dn ? '#a9f5c0' : on ? '#ffce85' : '#e3ebff'; x.fillText(nm, p.x, y); x.font = F(600, 12.5); const t = dn ? 'you can eat it' : big < 1.12 ? 'almost big enough' : times(big) + ' your size'; x.strokeText(t, p.x, y + 16 * sz); x.fillText(t, p.x, y + 16 * sz);
+          const dn = big < 1 / EAT, on = s.mark === aim; x.globalAlpha = a0 * (on ? vz : fa) * smooth(0.3, 0.9, s.mark.a === undefined ? 1 : s.mark.a); x.lineWidth = 3.5; x.strokeStyle = 'rgba(0,0,0,.8)'; x.font = F(800, on ? 16 : 14); x.strokeText(nm, p.x, y); x.fillStyle = on || dn ? '#fff' : '#d4d4d4'; x.fillText(nm, p.x, y); x.font = F(600, 12.5); const t = dn ? 'you can eat it' : big < 1.12 ? 'almost big enough' : times(big) + ' your size'; x.strokeText(t, p.x, y + 16 * sz); x.fillText(t, p.x, y + 16 * sz);
         }
-        else if (g) { x.globalAlpha = a0 * 0.8 * vz * smooth(20, 34, s.px); x.fillStyle = '#e3ebff'; x.strokeStyle = 'rgba(4,6,16,.7)'; x.lineWidth = 3; x.font = '600 12.5px system-ui, sans-serif'; x.strokeText(nm, p.x, y); x.fillText(nm, p.x, y); x.globalAlpha *= 0.85; x.font = '500 11.5px system-ui, sans-serif'; x.strokeText(times(big) + ' your size', p.x, y + 14); x.fillText(times(big) + ' your size', p.x, y + 14); }
-        else { const fs = clamp(s.px * 0.30, 11, 20), danger = big > EAT, food = big < 1 / EAT; x.globalAlpha = a0 * vz * smooth(13, 20, s.px) * 0.95; x.font = '700 ' + fs + 'px system-ui, sans-serif'; x.lineWidth = 3; x.strokeStyle = 'rgba(4,6,16,.75)'; const yy = p.y + s.px + fs * 0.9; x.strokeText(s.e.name, p.x, yy); x.fillStyle = danger ? '#ff9d8c' : food ? '#a9f5c0' : '#fff'; x.fillText(s.e.name, p.x, yy); }
+        else if (g) { x.globalAlpha = a0 * 0.8 * vz * smooth(20, 34, s.px); x.fillStyle = '#d4d4d4'; x.strokeStyle = 'rgba(0,0,0,.7)'; x.lineWidth = 3; x.font = '600 12.5px system-ui, sans-serif'; x.strokeText(nm, p.x, y); x.fillText(nm, p.x, y); x.globalAlpha *= 0.85; x.font = '500 11.5px system-ui, sans-serif'; x.strokeText(times(big) + ' your size', p.x, y + 14); x.fillText(times(big) + ' your size', p.x, y + 14); }
+        else { const fs = clamp(s.px * 0.30, 11, 20), danger = big > EAT; x.globalAlpha = a0 * vz * smooth(13, 20, s.px) * 0.95; x.font = '700 ' + fs + 'px system-ui, sans-serif'; x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,.75)'; const yy = p.y + s.px + fs * 0.9; x.strokeText(s.e.name, p.x, yy); x.fillStyle = danger ? '#fff' : '#c8c8c8'; x.fillText(s.e.name, p.x, yy); }
       }
       if (G.time > G.shield) for (const e of G.balls.awake) {                                       // something that can eat you is close and out of view
         const b = e.r / P.r; if (b < EAT || b > NOTICE) continue; set(W, e.x - P.c.x, e.y - P.c.y, e.z - P.c.z); const d = len(W) - e.r - P.r, near = Math.max(1 - d / (P.D * 1.5), e.mood === 'charge' ? 0.8 : 0); if (near <= 0) continue; const s = this.proj(e); const m = s.z > 0 ? e.r / s.z * c.fpx * 0.6 : 0; if (s.z > 0 && s.x > -m && s.x < w + m && s.y > -m && s.y < h + m) continue;
-        const an = Math.atan2(-(dot(W, c.u)), dot(W, c.rt)), rx = w / 2 - 46, ry = h / 2 - 46, k = Math.min(rx / Math.abs(Math.cos(an) + 1e-9), ry / Math.abs(Math.sin(an) + 1e-9)); x.save(); x.translate(w / 2 + Math.cos(an) * k, h / 2 + Math.sin(an) * k); x.rotate(an); x.globalAlpha = clamp(near * 1.4, 0.15, 0.95); x.fillStyle = '#ff4d3d'; const q = 9 + 9 * near; x.beginPath(); x.moveTo(q, 0); x.lineTo(-q * 0.7, -q * 0.8); x.lineTo(-q * 0.25, 0); x.lineTo(-q * 0.7, q * 0.8); x.closePath(); x.fill(); x.restore();
+        const an = Math.atan2(-(dot(W, c.u)), dot(W, c.rt)), rx = w / 2 - 46, ry = h / 2 - 46, k = Math.min(rx / Math.abs(Math.cos(an) + 1e-9), ry / Math.abs(Math.sin(an) + 1e-9)); x.save(); x.translate(w / 2 + Math.cos(an) * k, h / 2 + Math.sin(an) * k); x.rotate(an); x.globalAlpha = clamp(near * 1.4, 0.15, 0.95); x.fillStyle = '#fff'; x.strokeStyle = '#000'; x.lineWidth = 2; const q = 9 + 9 * near; x.beginPath(); x.moveTo(q, 0); x.lineTo(-q * 0.7, -q * 0.8); x.lineTo(-q * 0.25, 0); x.lineTo(-q * 0.7, q * 0.8); x.closePath(); x.stroke(); x.fill(); x.restore();
       }
       // the landmark to go for is out of view: a small pointer at the edge says which way, and how big it is against you
-      if (aim && aim.k < P.kf + 7) { const s = this.proj(aim), m = s.z > 0 ? aim.r / s.z * c.fpx * 0.5 : 0, out = s.z <= 0 || s.x < -m || s.x > w + m || s.y < -m || s.y > h + m; this.ptr = (this.ptr || 0) + ((out ? 1 : 0) - (this.ptr || 0)) * (1 - Math.exp(-this.dt * 4)); if (this.ptr > 0.02 && s) { set(W, aim.x - P.c.x, aim.y - P.c.y, aim.z - P.c.z); const an = Math.atan2(-(dot(W, c.u)), dot(W, c.rt)), k = Math.min(w * 0.40, h * (small ? 0.27 : 0.37)), X = w / 2 + Math.cos(an) * k, Y = h / 2 + Math.sin(an) * k, bg = aim.r / P.r; x.save(); x.translate(X, Y); x.rotate(an); x.globalAlpha = a0 * this.ptr * 0.9; x.fillStyle = bg < 1 / EAT ? '#a9f5c0' : '#ffce85'; x.beginPath(); x.moveTo(13, 0); x.lineTo(-7, -8); x.lineTo(-3, 0); x.lineTo(-7, 8); x.closePath(); x.fill(); x.restore(); const lx = clamp(X - Math.cos(an) * 26, 66, w - 66), ly = Y - Math.sin(an) * 26 + (Math.abs(Math.sin(an)) < 0.5 ? 22 : 0); x.globalAlpha = a0 * this.ptr * 0.95; x.fillStyle = bg < 1 / EAT ? '#a9f5c0' : '#ffce85'; x.lineWidth = 3; x.strokeStyle = 'rgba(4,6,16,.8)'; x.font = '700 13px system-ui, sans-serif'; const t = aim.name + ' · ' + (bg < 1 / EAT ? 'eat it' : times(bg)); x.strokeText(t, lx, ly); x.fillText(t, lx, ly); } }
+      if (aim && aim.k < P.kf + 7) { const s = this.proj(aim), m = s.z > 0 ? aim.r / s.z * c.fpx * 0.5 : 0, out = s.z <= 0 || s.x < -m || s.x > w + m || s.y < -m || s.y > h + m; this.ptr = (this.ptr || 0) + ((out ? 1 : 0) - (this.ptr || 0)) * (1 - Math.exp(-this.dt * 4)); if (this.ptr > 0.02 && s) { set(W, aim.x - P.c.x, aim.y - P.c.y, aim.z - P.c.z); const an = Math.atan2(-(dot(W, c.u)), dot(W, c.rt)), k = Math.min(w * 0.40, h * (small ? 0.27 : 0.37)), X = w / 2 + Math.cos(an) * k, Y = h / 2 + Math.sin(an) * k, bg = aim.r / P.r; x.save(); x.translate(X, Y); x.rotate(an); x.globalAlpha = a0 * this.ptr * 0.9; x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(-5, -8); x.lineTo(8, 0); x.lineTo(-5, 8); x.stroke(); x.restore();     // an open arrow: somewhere to go. A solid one is something to get away from
+        const lx = clamp(X - Math.cos(an) * 26, 66, w - 66), ly = Y - Math.sin(an) * 26 + (Math.abs(Math.sin(an)) < 0.5 ? 22 : 0); x.globalAlpha = a0 * this.ptr * 0.95; x.fillStyle = '#fff'; x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,.8)'; x.font = '700 13px system-ui, sans-serif'; const t = aim.name + ' · ' + (bg < 1 / EAT ? 'eat it' : times(bg)); x.strokeText(t, lx, ly); x.fillText(t, lx, ly); } }
       this.aimRing(a0);
     }
     // never lose yourself: a ring marks your ball once it is too small to see
-    const px = P.r / c.dist * c.fpx, k = 1 - smooth(5, 9, px); if (k > 0) { const p = this.proj(P.c); if (p.z > 0) { x.globalAlpha = k * (play ? 0.9 : 0.5 * smooth(0.5, 1.4, c.t || 0)); x.strokeStyle = '#ffb14a'; x.lineWidth = 2; const q = 11 + 1.5 * Math.sin(performance.now() / 260); x.beginPath(); x.arc(p.x, p.y, q, 0, 7); x.stroke(); x.fillStyle = '#ffb14a'; x.font = '700 12px system-ui, sans-serif'; x.fillText('YOU', p.x, p.y - q - 10); } }
+    const px = P.r / c.dist * c.fpx, k = 1 - smooth(5, 9, px); if (k > 0) { const p = this.proj(P.c); if (p.z > 0) { x.globalAlpha = k * (play ? 0.9 : 0.5 * smooth(0.5, 1.4, c.t || 0)); x.strokeStyle = '#ffffff'; x.lineWidth = 2; const q = 11 + 1.5 * Math.sin(performance.now() / 260); x.beginPath(); x.arc(p.x, p.y, q, 0, 7); x.stroke(); x.fillStyle = '#ffffff'; x.font = '700 12px system-ui, sans-serif'; x.fillText('YOU', p.x, p.y - q - 10); } }
     x.globalAlpha = 1;
   }
 }
@@ -1540,7 +1230,7 @@ const { BUILD } = (() => {
 
 
 
-const BUILD = '202612270056';
+const BUILD = '202612270532';
 const q = new URLSearchParams(location.search), $ = id => document.getElementById(id), buzz = s => { try { window.webkit.messageHandlers.haptic.postMessage(s); } catch (e) { } };
 const NEWS = { 12: 'You are as big as home', 19: 'You are a star like ours', 31: 'Not even light gets away from you', 32: 'A cloud 24 light years across, where stars are born', 33: 'Ten million stars, and all of them are you', 34: 'You are a galaxy now, 9,500 light years in radius', 36: 'You are the size of our whole galaxy', 37: 'As big as our neighbour galaxy, a trillion stars', 41: 'You are a family of galaxies', 42: 'More than a thousand galaxies', 43: 'A hundred thousand galaxies, ours was one of them', 45: 'The threads that hold everything together', 46: 'Everything there is' };
 const ATE = { Phobos: 'A whole moon of Mars', Mimas: 'Saturn will miss it', 'The Moon': 'No more tides', Earth: 'All of it, oceans included', Saturn: 'Rings and all', 'The Sun': 'It got dark', Gargantua: 'The black hole at the centre of the galaxy. Keep going, galaxies are next', 'The Milky Way': 'Every star you flew past. Other galaxies are next', Andromeda: 'A trillion stars in one bite', 'The Universe': 'Everything there was. It turns out there is more' };
@@ -1561,7 +1251,7 @@ class Game {
     if (this.state === 'intro' || this.state === 'play') return; if (this.state === 'dead') this.scene(); const n = $('name').value.trim().slice(0, 16); localStorage.setItem('ga3_name', n); this.player.name = n; $('name').blur(); this.time = 0; this.input.lock = false; this.hud.help(false);
     this.cam.begin(this, this.start); this.state = 'intro'; this.hud.show('intro'); buzz('light'); if (q.has('nointro')) this.cam.t = 6.2;
   }
-  onLanded() { this.state = 'play'; this.time = 0; this.hush = 0; this.hud.quiet = 0; this.hud.show('play'); this.hud.banner(title(this.player.k), 'Head for the green clouds: that is where the food is'); }
+  onLanded() { this.state = 'play'; this.time = 0; this.hush = 0; this.hud.quiet = 0; this.hud.show('play'); this.hud.banner(title(this.player.k), 'White you can eat, black eats you. Head for the pale clouds, the food is there'); }
   onRung(k) { const t = tru(k), i = t % TURN; if (i === 0) this.hush = 0; if (!(this.time < this.hush)) this.hud.banner(i === 0 ? 'A bigger universe' : title(k), i === 0 ? 'The one you ate was a grain of dust in this one' : NEWS[i] || 'You are now ' + sizeText(k).replace(/ radius$/, ' in radius')); if (i === 0) this.hush = this.time + 3; buzz('success'); if (t > this.best) { this.best = t; localStorage.setItem('ga3_best', t); } (this.log = this.log || []).push([k, +this.time.toFixed(1)]); }
   onPick(k) { this.hud.toast(k < 3 ? 'Growth ×' + GROW[k] + ' for 15 seconds' : 'Speed ' + FAST[k - 3] + '× for 36 seconds'); buzz('medium'); }
   onEat(e) { const m = e.mark || (e.t !== undefined && e.k !== undefined && !e.id ? e : null); if (m) { this.hush = this.time + 2.8; this.hud.banner('You swallowed ' + m.name.replace(/^The /, 'the '), ATE[m.name] || 'One more landmark gone'); buzz('success'); return; } if (e.rival) { this.hud.quiet = this.time + 2; const n = this.balls.rivals.filter(v => v !== e.rival && v.k > this.player.kf).length + 1; this.hud.toast('You swallowed ' + e.name + (n === 1 ? ' · you are the biggest of all' : ' · you are ' + nth(n))); buzz('success'); } else if (e.r > this.player.r * 0.35) { this.hud.toast('You ate ' + e.name); buzz('medium'); } }
